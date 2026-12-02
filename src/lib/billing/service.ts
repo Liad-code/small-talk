@@ -70,11 +70,22 @@ export async function startCheckout(opts: { userId: string; plan: Plan; phone: s
     // standing order to the monthly price through Grow's updateDirectDebit.
     price: toShekels(q.firstAmount),
     monthlyAmount: toShekels(q.monthlyAmount),
-    fullName: (user.name ?? '').trim() || 'הורה Small Talk',
+    fullName: growFullName(user.name),
     phone: opts.phone,
     email: user.email,
     successUrl: `${opts.origin}/pricing?success=1`,
   })
+}
+
+/**
+ * Grow's payment page rejects a pre-filled name that isn't a plain "first last" name (found on the
+ * production account: 427 pageFieldSettings[fullName]). Keep letters only; send it only when it has at
+ * least two words of 2+ letters, otherwise leave it empty so the payer types their name on Grow's page.
+ */
+export function growFullName(name: string | null | undefined): string {
+  const clean = (name ?? '').normalize('NFC').replace(/[^A-Za-zÀ-ɏא-ת\s'-]/g, ' ').replace(/\s+/g, ' ').trim()
+  const words = clean.split(' ').filter(w => w.replace(/['-]/g, '').length >= 2)
+  return words.length >= 2 ? words.slice(0, 4).join(' ') : ''
 }
 
 // ── Owner tasks (manual steps on the Grow website) ───────────────────────────
