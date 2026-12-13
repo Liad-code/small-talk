@@ -1,12 +1,10 @@
 import { requirePaidAccess } from '@/lib/paywallGate'
-import { hasStep7Access } from '@/lib/step7Gate'
-import { Step7Lock } from '@/components/step7/Step7Lock'
 
 export const dynamic = 'force-dynamic' // the gate depends on the request's cookie
 
 export default async function StepLayout({ children }: { children: React.ReactNode }) {
   await requirePaidAccess()
-  // Temporary review password (see src/lib/step7Gate.ts)
-  if (!(await hasStep7Access())) return <Step7Lock />
+  // The temporary review password (src/lib/step7Gate.ts) is checked per scene in [scene]/page.tsx:
+  // Tony's Pizza is open (free taste, 2026-12-13); the other scenes still need it.
   return <>{children}</>
 }

@@ -28,7 +28,7 @@ export const PATH: PathStop[] = [
     id: 'step2',
     name: 'צירופי צלילים ודקדוק ראשון',
     tags: ['sh · ch · ee', 'I am', 'a / an'],
-    outcome: '18 צירופי צלילים חדשים שפותחים את הקריאה, וחוקי הדקדוק הראשונים. בסוף השלב כותב משפט ראשון באנגלית עם `to be`.',
+    outcome: '18 צירופי צלילים חדשים שפותחים את הקריאה, וחוקי הדקדוק הראשונים. בסוף השלב כותב משפט ראשון באנגלית.',
   },
   {
     id: 'step3',
@@ -40,19 +40,19 @@ export const PATH: PathStop[] = [
     id: 'step4',
     name: 'צלילים מתקדמים והווה',
     tags: ['blends', 'I play', 'I am playing'],
-    outcome: 'צלילים מתקדמים ו-`blends`, עוד 44 מילים נפוצות, ומבחין בין שני זמני ההווה: `present simple` ו-`present progressive`.',
+    outcome: 'צלילים מתקדמים ו-`blends`, תרגול מילים נפוצות נוספות, לימוד ותרגול שני זמני הווה ==present simple== ו-==present progressive==.',
   },
   {
     id: 'step5',
     name: 'עבר ועתיד',
     tags: ['I played', 'I will play'],
-    outcome: '9 נושאי דקדוק חדשים כולל `past simple` ו-`future`, עוד 36 מילים נפוצות. קורא בצורה שוטפת ומתחיל לכתוב קטעים קצרים.',
+    outcome: '9 נושאי דקדוק חדשים כולל `past simple` ו-`future` ותרגול מילים נפוצות נוספות.',
   },
   {
     id: 'step6',
     name: 'מחברים את הכול',
     tags: ['mixed practice'],
-    outcome: 'תרגול מעורב של ארבעת הזמנים. מזהה כל זמן בתוך משפט וכותב קטע קצר באנגלית לבד.',
+    outcome: 'תרגול של ארבעת הזמנים ב-`positive`, `negative` ו-`questions`.',
   },
   {
     id: 'step7',

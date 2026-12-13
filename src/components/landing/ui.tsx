@@ -9,10 +9,15 @@ import { toShekels } from '@/lib/billing/plans'
 export const ils = (agorot: number) => `₪${toShekels(agorot)}`
 
 /** `English` spans inside Hebrew text: isolated LTR so RTL wrapping can't scramble them. */
+/** `english` → an LTR English span; ==english== → the same, bold and green (a key term). */
 export function withEnglish(text: string) {
-  return text.split(/`(.+?)`/g).map((part, i) =>
-    i % 2 === 1 ? <bdi key={i} dir="ltr" className="lp-en">{part}</bdi> : part,
-  )
+  return text.split(/(`.+?`|==.+?==)/g).map((part, i) => {
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 1) return <bdi key={i} dir="ltr" className="lp-en">{part.slice(1, -1)}</bdi>
+    if (part.startsWith('==') && part.endsWith('==') && part.length > 4) {
+      return <bdi key={i} dir="ltr" className="lp-en" style={{ color: '#16a34a', fontWeight: 800 }}>{part.slice(2, -2)}</bdi>
+    }
+    return part
+  })
 }
 
 /* ── Reveal wrapper (the observer lives in LandingPage) ─────────────── */
