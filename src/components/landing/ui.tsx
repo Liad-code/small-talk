@@ -10,8 +10,15 @@ export const ils = (agorot: number) => `₪${toShekels(agorot)}`
 
 /** `English` spans inside Hebrew text: isolated LTR so RTL wrapping can't scramble them. */
 /** `english` → an LTR English span; ==english== → the same, bold and green (a key term). */
-export function withEnglish(text: string) {
-  return text.split(/(`.+?`|==.+?==)/g).map((part, i) => {
+export function withEnglish(text: string): ReactNode[] {
+  return text.split(/(\+\+.+?\+\+|\*\*.+?\*\*|`.+?`|==.+?==)/g).map((part, i) => {
+    // ++x++ = purple + bold, **x** = bold (both may contain `English`)
+    if (part.startsWith('++') && part.endsWith('++') && part.length > 4) {
+      return <span key={i} style={{ color: '#7E2C8C', fontWeight: 800 }}>{withEnglish(part.slice(2, -2))}</span>
+    }
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={i} className="font-extrabold">{withEnglish(part.slice(2, -2))}</strong>
+    }
     if (part.startsWith('`') && part.endsWith('`') && part.length > 1) return <bdi key={i} dir="ltr" className="lp-en">{part.slice(1, -1)}</bdi>
     if (part.startsWith('==') && part.endsWith('==') && part.length > 4) {
       return <bdi key={i} dir="ltr" className="lp-en" style={{ color: '#16a34a', fontWeight: 800 }}>{part.slice(2, -2)}</bdi>

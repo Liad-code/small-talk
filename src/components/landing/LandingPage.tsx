@@ -161,7 +161,7 @@ export function LandingPage() {
             <Reveal className="text-center max-w-2xl mx-auto mb-12 md:mb-16">
               <Kicker>🧭 הדרך</Kicker>
               <h2 className="lp-h font-extrabold text-[2.1rem] sm:text-5xl leading-tight mt-4 text-balance">
-                7 שלבים. מטרה אחת: <span className="text-[color:var(--violet)]">לדבר.</span>
+                7 שלבים ומטרה אחת – <span className="text-[color:var(--violet)]">קריאה, כתיבה ודיבור בארבעה זמנים!!!</span>
               </h2>
               <p className="mt-4 text-lg font-semibold text-[color:var(--ink-2)] leading-relaxed">
                 כל שלב נבנה על הקודם. הילד מתקדם בקצב שלו, ואתם יודעים בדיוק איפה הוא עומד ומה מחכה לו בהמשך.
@@ -221,8 +221,7 @@ export function LandingPage() {
                               <li key={t} dir="ltr" className={`lp-num text-[0.82rem] font-bold rounded-lg px-2 py-0.5 ${goal ? 'bg-white/10 text-white/90' : 'bg-[#F3F1FB] text-[color:var(--ink-2)]'}`}>{t}</li>
                             ))}
                           </ul>
-                          <p className={`mt-3 leading-relaxed font-semibold text-[0.98rem] ${goal ? 'text-white/85' : 'text-[color:var(--ink-2)]'}`}>
-                            <span className={`font-extrabold ${goal ? 'text-white' : 'text-[color:var(--ink)]'}`}>בסוף השלב: </span>
+                          <p className={`mt-3 leading-relaxed font-semibold text-[0.98rem] whitespace-pre-line ${goal ? 'text-white/85' : 'text-[color:var(--ink-2)]'}`}>
                             {withEnglish(s.outcome)}
                           </p>
                         </div>
