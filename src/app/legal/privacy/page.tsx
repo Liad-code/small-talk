@@ -72,7 +72,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="font-bold text-lg text-gray-800 mb-1">8. פנייה בנושאי פרטיות</h2>
         <p className="text-sm font-medium leading-relaxed">
-          <a href="mailto:smalltalk.english1@gmail.com" className="text-primary">smalltalk.english1@gmail.com</a>
+          <a href="mailto:gsmalltalk@gmail.com" className="text-primary">gsmalltalk@gmail.com</a>
         </p>
       </section>
     </article>

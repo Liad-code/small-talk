@@ -67,7 +67,7 @@ export default function TermsPage() {
       <section>
         <h2 className="font-bold text-lg text-gray-800 mb-1">8. יצירת קשר</h2>
         <p className="text-sm font-medium leading-relaxed">
-          לשאלות: <a href="mailto:smalltalk.english1@gmail.com" className="text-primary">smalltalk.english1@gmail.com</a>
+          לשאלות: <a href="mailto:gsmalltalk@gmail.com" className="text-primary">gsmalltalk@gmail.com</a>
         </p>
       </section>
     </article>

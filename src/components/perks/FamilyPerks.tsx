@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { PERKS, type PerkId } from '@/lib/billing/perks'
 import { PARENT_TIERS } from '@/lib/billing/plans'
 
-const SUPPORT_EMAIL = 'smalltalk.english1@gmail.com'
+const SUPPORT_EMAIL = 'gsmalltalk@gmail.com'
 
 /** The account page's "your extras" section: every perk, open or locked, with its link. */
 export function FamilyPerks({ tier, children }: { tier: number | null; children: { id: string; displayName: string; avatar: string }[] }) {

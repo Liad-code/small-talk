@@ -561,7 +561,7 @@ export function LandingPage() {
         </nav>
         <p className="mt-1">
           יצירת קשר:{' '}
-          <a href="mailto:smalltalk.english1@gmail.com" dir="ltr" className="hover:text-[color:var(--violet)] no-underline">smalltalk.english1@gmail.com</a>
+          <a href="mailto:gsmalltalk@gmail.com" dir="ltr" className="hover:text-[color:var(--violet)] no-underline">gsmalltalk@gmail.com</a>
         </p>
       </footer>
 

@@ -4,7 +4,7 @@ export const metadata = {
   alternates: { canonical: '/legal/accessibility' },
 }
 
-const CONTACT_EMAIL = 'smalltalk.english1@gmail.com'
+const CONTACT_EMAIL = 'gsmalltalk@gmail.com'
 
 /**
  * Accessibility statement (תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), תשע"ג-2013,

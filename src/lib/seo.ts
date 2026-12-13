@@ -6,7 +6,7 @@ export const SITE_NAME = 'Small Talk'
 export const SITE_TITLE = 'Small Talk — אנגלית לילדים: מהאות הראשונה ועד שיחה'
 export const SITE_DESCRIPTION =
   'תוכנית אנגלית לילדים דוברי עברית: 7 שלבים מהאותיות והצלילים ועד שיחה אמיתית עם דמויות מדברות. מתאים גם לילדים שעוד לא קוראים. שלב 1 בטעימה חינמית, ₪49 לחודש לכל המשפחה.'
-export const CONTACT_EMAIL = 'smalltalk.english1@gmail.com'
+export const CONTACT_EMAIL = 'gsmalltalk@gmail.com'
 export const OG_IMAGE = '/og.png'
 
 export const abs = (path: string) => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
