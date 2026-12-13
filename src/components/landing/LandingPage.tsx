@@ -356,7 +356,7 @@ export function LandingPage() {
               <Kicker tone="coral">👀 להורים</Kicker>
               <h2 className="lp-h font-extrabold text-[2.1rem] sm:text-5xl leading-tight mt-4">אתם רואים הכול.</h2>
               <p className="mt-4 text-lg font-semibold text-[color:var(--ink-2)] leading-relaxed">
-                בלי לשבת ליד המסך ובלי לנחש. כמה תרגלו, מה למדו ומה הלאה, הכול מחכה לכם באזור ההורים.
+                כמה תרגלו, מה למדו ומה הלאה, הכול מחכה לכם באזור ההורים.
               </p>
             </Reveal>
 
