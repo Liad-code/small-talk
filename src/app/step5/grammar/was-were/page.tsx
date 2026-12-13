@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
+import { FreeTasteBanner } from '@/components/step1/FreeTasteBanner'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
 
 type Tab = 'learn' | 'ex1' | 'ex2' | 'ex3' | 'ex4' | 'ex5' | 'ex6'
@@ -1121,6 +1122,7 @@ export default function WasWerePage() {
   return (
     <div className="min-h-screen">
       <Header />
+      <FreeTasteBanner current="/step5/grammar/was-were" />
 
       <div className="bg-gradient-to-r from-teal-500 to-emerald-600 px-4 py-4">
         <div className="max-w-xl mx-auto">

@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
+import { FreeTasteBanner } from '@/components/step1/FreeTasteBanner'
 
 interface SubtopicCardProps {
   href?: string
@@ -39,6 +40,7 @@ export default function HasHavePage() {
   return (
     <div className="min-h-screen">
       <Header />
+      <FreeTasteBanner current="/step3/grammar/has-have" />
 
       <div className="bg-gradient-to-r from-teal-500 to-emerald-600 px-4 py-5">
         <div className="max-w-2xl mx-auto">

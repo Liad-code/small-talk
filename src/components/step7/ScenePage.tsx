@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
+import { FreeTasteBanner } from '@/components/step1/FreeTasteBanner'
 import { bundleById } from '@/data/step7'
 import type { Scene, SceneBundle } from '@/data/step7/types'
 import { sayLine } from '@/utils/sceneAudio'
@@ -73,6 +74,7 @@ export function ScenePage({ id }: { id: string }) {
   return (
     <div className="min-h-screen">
       <Header />
+      {id === 'pizzeria' && <FreeTasteBanner current="/step7/pizzeria" />}
       <div className={`bg-gradient-to-r ${scene.ui.gradient} px-4 py-4`}>
         <div className="max-w-xl mx-auto">
           <Link href="/step7" className="text-white/70 font-bold text-sm no-underline hover:text-white">← Step 7</Link>
