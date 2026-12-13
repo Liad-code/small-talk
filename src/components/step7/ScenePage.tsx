@@ -61,14 +61,15 @@ function ModeTab({ scene, mode }: { scene: Scene; mode: 'order' | 'build' | 'swa
 export function ScenePage({ id }: { id: string }) {
   const bundle = bundleById(id)!
   const { scene } = bundle
-  const [tab, setTab] = useState<Tab>('story')
-  const tabs: { id: Tab; label: string }[] = [
+  const hidden = scene.ui.hideTabs ?? []
+  const tabs = ([
     { id: 'story', label: '📖 Story' },
     { id: 'learn', label: '📚 Learn' },
-    { id: 'order', label: '🗣️ Order' },
+    { id: 'order', label: scene.ui.orderTab ?? '🗣️ Order' },
     { id: 'build', label: '🧩 Build' },
     { id: 'swap', label: scene.ui.swapTab },
-  ]
+  ] as { id: Tab; label: string }[]).filter(t => !hidden.includes(t.id))
+  const [tab, setTab] = useState<Tab>(tabs[0].id)
   return (
     <div className="min-h-screen">
       <Header />

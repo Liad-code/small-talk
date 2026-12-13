@@ -14,8 +14,8 @@ export const PIZZERIA: Scene = {
   result: 'pizza',
   ui: {
     gradient: 'from-orange-400 to-red-500',
-    cardEn: 'Order a pizza — then be the pizza chef!',
-    cardHe: 'מזמינים פיצה — ואז הופכים לטוני הפיצאי!',
+    cardEn: 'Order a pizza in English!',
+    cardHe: 'מזמינים פיצה אצל טוני — באנגלית!',
     subtitleHe: 'בפיצרייה — מזמינים פיצה באנגלית',
     sign: "🍕 Tony's Pizza",
     stagePlace: 'counter',
@@ -34,6 +34,8 @@ export const PIZZERIA: Scene = {
     doneEn: 'Your order is ready!', doneHe: 'הזמנתם פיצה באנגלית — כל הכבוד!',
     swapDoneEn: 'Great job, Chef!', swapDoneHe: 'הייתם טוני ושירתתם את הלקוח באנגלית!',
     customerName: 'Customer',
+    hideTabs: ['story', 'swap'],
+    orderTab: "🗣️ Let's talk",
     learnHe: 'אלה המשפטים של השיחה בפיצרייה. לחצו על 🔊 כדי לשמוע — ואמרו אותם בקול. אחר כך נסו להזמין לבד!',
   },
   steps: [

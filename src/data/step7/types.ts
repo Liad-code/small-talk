@@ -111,6 +111,10 @@ export interface SceneUI {
   swapDoneHe: string
   customerName: string         // role swap: who the child serves, e.g. 'Customer'
   learnHe: string              // Learn tab intro
+  /** Tabs this scene doesn't show (e.g. pizzeria: no Story, no role swap — owner, 2026-12-13). */
+  hideTabs?: ('story' | 'learn' | 'order' | 'build' | 'swap')[]
+  /** Label of the Order tab when it differs from the default '🗣️ Order'. */
+  orderTab?: string
 }
 
 export interface Scene {
