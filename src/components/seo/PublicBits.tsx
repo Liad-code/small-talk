@@ -27,7 +27,7 @@ export function TasteCta({ title = 'רוצים שהילד יתרגל את זה �
         {status === 'authenticated' ? (
           <Link href="/step1" className="bg-white text-[#5B52E5] font-black rounded-2xl px-5 py-3 no-underline">המשיכו לשלב 1 החינמי ←</Link>
         ) : (
-          <button type="button" onClick={() => signIn('google', { callbackUrl: '/step1' })} className="bg-white text-[#5B52E5] font-black rounded-2xl px-5 py-3">התחילו את שלב 1 בחינם ←</button>
+          <button type="button" onClick={() => signIn('google', { callbackUrl: '/step1' })} className="bg-white text-[#5B52E5] font-black rounded-2xl px-5 py-3">התחילו בחינם ←</button>
         )}
         <Link href="/" className="border-2 border-white/60 text-white font-bold rounded-2xl px-5 py-3 no-underline">על התוכנית</Link>
       </div>

@@ -84,7 +84,7 @@ export function PrimaryCta({ className = '', size = 'lg', short = false }: { cla
   }
   return (
     <button type="button" onClick={() => signIn('google', { callbackUrl: '/step1' })} className={cls}>
-      {short ? 'להתחיל בחינם' : 'התחילו את שלב 1 בחינם'} <span aria-hidden="true" className="lp-btn-arrow">←</span>
+      {short ? 'להתחיל בחינם' : 'התחילו בחינם'} <span aria-hidden="true" className="lp-btn-arrow">←</span>
     </button>
   )
 }

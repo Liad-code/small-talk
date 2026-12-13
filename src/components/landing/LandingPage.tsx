@@ -187,7 +187,7 @@ export function LandingPage() {
                   const cat = CAT[s.id]
                   const n = i + 1
                   const goal = n === PATH.length
-                  const free = n === 1
+                  const free = [1, 3, 5, 7].includes(n) // free taste (lib/freeTier.ts)
                   const left = i % 2 === 1 // desktop: alternate sides (RTL: even = right)
                   const lit = road >= (i + 0.35) / PATH.length
                   return (
@@ -490,7 +490,7 @@ export function LandingPage() {
 
             <Reveal className="mt-10">
               <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-bold text-[color:var(--ink-2)]">
-                {['🎁 שלב 1 בחינם', '↩️ ביטול בכל עת', '🚫 בלי פרסומות', '🔒 תשלום מאובטח ב-Grow', '🧾 המחירים כוללים מע״מ'].map(t => (
+                {['🎁 טעימה חינם מ-4 שלבים', '↩️ ביטול בכל עת', '🚫 בלי פרסומות', '🔒 תשלום מאובטח ב-Grow', '🧾 המחירים כוללים מע״מ'].map(t => (
                   <li key={t} className="whitespace-nowrap">{t}</li>
                 ))}
               </ul>
@@ -573,7 +573,7 @@ export function LandingPage() {
       >
         <div className="flex items-center gap-3 max-w-md mx-auto">
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="font-extrabold text-[0.95rem]">שלב 1 בחינם · בלי כרטיס</div>
+            <div className="font-extrabold text-[0.95rem]">טעימה חינם מ-4 שלבים · בלי כרטיס</div>
             <div className="text-[0.75rem] font-bold text-[color:var(--ink-3)]">אחר כך {ils(FAMILY.price)} לכל המשפחה</div>
           </div>
           <PrimaryCta size="md" short className="!text-[1rem] !px-5" />

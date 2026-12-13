@@ -337,7 +337,7 @@ function PricingContent() {
         )}
 
         <p className="text-center text-xs font-bold text-gray-400">
-          שלב 1 נשאר חינמי לכולם · המחירים כוללים מע״מ · התשלום מאובטח על ידי Grow
+          טעימה חינם משלבים 1, 3, 5 ו-7 · המחירים כוללים מע״מ · התשלום מאובטח על ידי Grow
         </p>
         <p className="text-center text-xs font-bold text-gray-300 mt-2">
           <a href="/legal/terms" className="hover:text-primary no-underline">תנאי שימוש</a>
