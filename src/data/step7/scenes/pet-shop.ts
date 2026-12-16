@@ -29,8 +29,8 @@ const SCENE: Scene = {
   result: 'items',
   ui: {
     gradient: 'from-amber-400 to-yellow-500',
-    cardEn: 'Choose a pet — then be the pet-shop owner!',
-    cardHe: 'בוחרים חיית מחמד — ואז הופכים לפני מחנות החיות!',
+    cardEn: 'Choose a pet!',
+    cardHe: 'בוחרים חיית מחמד — באנגלית!',
     subtitleHe: 'בחנות החיות — בוחרים חיית מחמד באנגלית',
     sign: "🐾 Penny's Pet Shop",
     stagePlace: 'shop',

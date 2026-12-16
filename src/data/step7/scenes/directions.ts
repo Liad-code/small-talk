@@ -30,8 +30,8 @@ const SCENE: Scene = {
   result: 'items',
   ui: {
     gradient: 'from-sky-400 to-blue-500',
-    cardEn: 'Ask the way — then be the police officer!',
-    cardHe: 'שואלים איך מגיעים — ואז הופכים לשוטר מייק!',
+    cardEn: 'Ask the way!',
+    cardHe: 'שואלים איך מגיעים — באנגלית!',
     subtitleHe: 'שואלים את הדרך — מתמצאים בעיר באנגלית',
     sign: '🗺️ Sunny Town',
     stagePlace: 'town',

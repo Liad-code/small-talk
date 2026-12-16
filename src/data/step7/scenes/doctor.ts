@@ -26,8 +26,8 @@ const SCENE: Scene = {
   result: 'items',
   ui: {
     gradient: 'from-teal-400 to-cyan-500',
-    cardEn: 'Tell the doctor what hurts — then be the doctor!',
-    cardHe: "מספרים לרופא מה כואב — ואז הופכים לד\"ר ג'ורג'!",
+    cardEn: 'Tell the doctor what hurts!',
+    cardHe: "מספרים לרופא מה כואב — באנגלית!",
     subtitleHe: 'אצל הרופא — מספרים מה כואב באנגלית',
     sign: '🩺 Dr. George',
     stagePlace: 'room',

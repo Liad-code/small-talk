@@ -32,8 +32,8 @@ const SCENE: Scene = {
   result: 'items',
   ui: {
     gradient: 'from-pink-400 to-rose-500',
-    cardEn: 'Go to a birthday party — then be the party host!',
-    cardHe: 'הולכים למסיבת יום הולדת — ואז מארחים בעצמכם!',
+    cardEn: 'Go to a birthday party!',
+    cardHe: 'הולכים למסיבת יום הולדת — באנגלית!',
     subtitleHe: 'במסיבת יום הולדת — מדברים עם המארחת באנגלית',
     sign: "🎉 Mia's Party",
     stagePlace: 'party',

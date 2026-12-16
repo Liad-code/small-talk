@@ -97,8 +97,8 @@ const SCENE: Scene = {
   result: 'items',
   ui: {
     gradient: 'from-sky-500 to-indigo-600',
-    cardEn: 'Go shopping — then be the cashier!',
-    cardHe: 'עושים קניות — ואז הופכים למר בראון הקופאי!',
+    cardEn: 'Go shopping!',
+    cardHe: 'עושים קניות — באנגלית!',
     subtitleHe: 'בסופרמרקט — קונים באנגלית',
     sign: '🛒 Brown\'s Supermarket',
     stagePlace: 'checkout',

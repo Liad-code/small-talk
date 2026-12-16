@@ -65,8 +65,8 @@ const SCENE: Scene = {
   result: 'items',
   ui: {
     gradient: 'from-pink-400 to-rose-500',
-    cardEn: 'Order an ice cream — then be Lulu!',
-    cardHe: 'מזמינים גלידה — ואז הופכים ללולו הגלידאית!',
+    cardEn: 'Order an ice cream!',
+    cardHe: 'מזמינים גלידה — באנגלית!',
     subtitleHe: 'בגלידרייה — מזמינים גלידה באנגלית',
     sign: "🍦 Lulu's Ice Cream",
     stagePlace: 'shop',
