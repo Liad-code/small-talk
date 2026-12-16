@@ -14,7 +14,7 @@ export interface Perk { id: PerkId; minTier: TierIndex; icon: string; titleHe: s
 
 export const PERKS: Perk[] = [
   { id: 'all_content', minTier: 0, icon: '📚', titleHe: 'כל תוכנית הלימוד', descHe: 'כל השלבים, המשחקים והתרגולים — מהאותיות הראשונות ועד שיחה באנגלית' },
-  { id: 'speaking', minTier: 0, icon: '🗣️', titleHe: 'סצנות דיבור', descHe: 'סיפורים אינטראקטיביים עם דמויות מדברות: פיצרייה, גלידרייה, שדה תעופה ועוד' },
+  { id: 'speaking', minTier: 0, icon: '🗣️', titleHe: 'סצנות דיבור', descHe: 'שיחות עם דמויות מדברות: פיצרייה, גלידרייה, שדה תעופה ועוד' },
   { id: 'cloud_progress', minTier: 0, icon: '☁️', titleHe: 'פרופיל לכל ילד', descHe: 'כל ילד מתקדם בקצב שלו, וההתקדמות נשמרת בכל מכשיר' },
   { id: 'sibling_challenge', minTier: 1, icon: '🏆', titleHe: 'אתגר האחים השבועי', descHe: 'לוח משפחתי: מי אסף הכי הרבה כוכבים השבוע? עם חגיגה למנצח/ת' },
   { id: 'family_goal', minTier: 1, icon: '🎯', titleHe: 'יעד משפחתי', descHe: 'מציבים יעד כוכבים שבועי משותף ומתקדמים אליו יחד' },
