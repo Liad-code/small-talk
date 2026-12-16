@@ -33,8 +33,8 @@ const SCENE: Scene = {
   result: 'items',
   ui: {
     gradient: 'from-purple-400 to-fuchsia-500',
-    cardEn: 'Buy new clothes — then be the shop assistant!',
-    cardHe: 'קונים בגדים חדשים — ואז הופכים לאמה המוכרת!',
+    cardEn: 'Buy new clothes!',
+    cardHe: 'קונים בגדים חדשים — באנגלית!',
     subtitleHe: 'בחנות הבגדים — קונים בגדים באנגלית',
     sign: "👗 Emma's Clothes",
     stagePlace: 'shop',

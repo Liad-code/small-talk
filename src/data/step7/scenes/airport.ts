@@ -39,8 +39,8 @@ const SCENE: Scene = {
   result: 'items',
   ui: {
     gradient: 'from-sky-400 to-indigo-500',
-    cardEn: 'Check in for your flight — then work at the airport!',
-    cardHe: 'עושים צ\'ק-אין לטיסה — ואז עובדים בשדה התעופה!',
+    cardEn: 'Check in for your flight!',
+    cardHe: 'עושים צ\'ק-אין לטיסה — באנגלית!',
     subtitleHe: 'בשדה התעופה — עושים צ\'ק-אין באנגלית',
     sign: '✈️ Check-in',
     stagePlace: 'checkin',

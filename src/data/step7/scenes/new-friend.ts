@@ -67,8 +67,8 @@ const SCENE: Scene = {
   result: 'items',
   ui: {
     gradient: 'from-emerald-400 to-teal-500',
-    cardEn: 'Meet Sam at the playground — then be Sam!',
-    cardHe: 'פוגשים את סאם בגן השעשועים — ואז הופכים לסאם!',
+    cardEn: 'Meet Sam at the playground!',
+    cardHe: 'פוגשים את סאם בגן השעשועים — באנגלית!',
     subtitleHe: 'בגן השעשועים — מכירים חבר חדש באנגלית',
     sign: '🛝 Sunny Playground',
     stagePlace: 'playground',
