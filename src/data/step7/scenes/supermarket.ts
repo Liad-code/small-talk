@@ -109,6 +109,8 @@ const SCENE: Scene = {
     },
     startEn: "Let's go!", startHe: 'נכנסים לסופרמרקט',
     swapTab: '👨‍💼 Be Mr. Brown',
+    hideTabs: ['story', 'swap'],
+    orderTab: "🗣️ Let's talk",
     swapStartEn: 'Open the checkout!', swapStartHe: 'פותחים את הקופה',
     swapAskHe: 'מה מר בראון אומר עכשיו?',
     swapSayHe: 'אמרו את המשפט של מר בראון בקול!',

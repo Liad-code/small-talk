@@ -38,6 +38,8 @@ const SCENE: Scene = {
     },
     startEn: "Let's go!", startHe: 'נכנסים לרופא',
     swapTab: '🧑‍⚕️ Be Dr. George',
+    hideTabs: ['story', 'swap'],
+    orderTab: "🗣️ Let's talk",
     swapStartEn: 'Open the clinic!', swapStartHe: 'פותחים את המרפאה',
     swapAskHe: "מה ד\"ר ג'ורג' אומר עכשיו?",
     swapSayHe: "אמרו את המשפט של ד\"ר ג'ורג' בקול!",

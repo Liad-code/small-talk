@@ -44,6 +44,8 @@ const SCENE: Scene = {
     },
     startEn: "Let's party!", startHe: 'נכנסים למסיבה',
     swapTab: '👩 Be Mrs. Rose',
+    hideTabs: ['story', 'swap'],
+    orderTab: "🗣️ Let's talk",
     swapStartEn: 'Start the party!', swapStartHe: 'מתחילים את המסיבה',
     swapAskHe: 'מה גברת רוז אומרת עכשיו?',
     swapSayHe: 'אמרו את המשפט של גברת רוז בקול!',

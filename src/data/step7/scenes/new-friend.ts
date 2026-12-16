@@ -79,6 +79,8 @@ const SCENE: Scene = {
     },
     startEn: "Let's go!", startHe: 'הולכים לגן השעשועים',
     swapTab: '👦 Be Sam',
+    hideTabs: ['story', 'swap'],
+    orderTab: "🗣️ Let's talk",
     swapStartEn: 'Meet the new kid!', swapStartHe: 'פוגשים את הילד החדש',
     swapAskHe: 'מה סאם אומר עכשיו?',
     swapSayHe: 'אמרו את המשפט של סאם בקול!',

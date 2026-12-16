@@ -42,6 +42,8 @@ const SCENE: Scene = {
     },
     startEn: "Let's go!", startHe: 'יוצאים לעיר',
     swapTab: '👮 Be Officer Mike',
+    hideTabs: ['story', 'swap'],
+    orderTab: "🗣️ Let's talk",
     swapStartEn: 'Start your shift!', swapStartHe: 'מתחילים משמרת',
     swapAskHe: 'מה השוטר מייק אומר עכשיו?',
     swapSayHe: 'אמרו את המשפט של השוטר מייק בקול!',

@@ -41,6 +41,8 @@ const SCENE: Scene = {
     },
     startEn: "Let's go!", startHe: 'נכנסים לחנות החיות',
     swapTab: '👩‍🌾 Be Penny',
+    hideTabs: ['story', 'swap'],
+    orderTab: "🗣️ Let's talk",
     swapStartEn: 'Open the shop!', swapStartHe: 'פותחים את חנות החיות',
     swapAskHe: 'מה פני אומרת עכשיו?',
     swapSayHe: 'אמרו את המשפט של פני בקול!',

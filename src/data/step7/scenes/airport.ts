@@ -51,6 +51,8 @@ const SCENE: Scene = {
     },
     startEn: "Let's fly!", startHe: 'נכנסים לשדה התעופה',
     swapTab: '🧑‍✈️ Be Daniel',
+    hideTabs: ['story', 'swap'],
+    orderTab: "🗣️ Let's talk",
     swapStartEn: 'Open check-in!', swapStartHe: 'פותחים את דלפק הצ\'ק-אין',
     swapAskHe: 'מה דניאל אומר עכשיו?',
     swapSayHe: 'אמרו את המשפט של דניאל בקול!',

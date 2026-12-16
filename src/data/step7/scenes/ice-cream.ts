@@ -77,6 +77,8 @@ const SCENE: Scene = {
     },
     startEn: "Let's go!", startHe: 'נכנסים לגלידרייה',
     swapTab: '👩‍🍳 Be Lulu',
+    hideTabs: ['story', 'swap'],
+    orderTab: "🗣️ Let's talk",
     swapStartEn: 'Open the shop!', swapStartHe: 'פותחים את הגלידרייה',
     swapAskHe: 'מה לולו אומרת עכשיו?',
     swapSayHe: 'אמרו את המשפט של לולו בקול!',
