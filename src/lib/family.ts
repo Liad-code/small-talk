@@ -118,7 +118,7 @@ export async function monthReport(childId: string, month: string) {
   const current = [...STEPS].reverse().find(s => perStep[s.id] > 0) ?? STEPS[0]
 
   const tips: string[] = []
-  if (activeDays.length < 8) tips.push('נסו לקבוע 10 דקות תרגול קבועות ביום — מעט כל יום עדיף על הרבה פעם בשבוע.')
+  if (activeDays.length < 8) tips.push('נסו לקבוע זמן תרגול קבוע — מעט בכל פעם, לאורך השבוע, עדיף על הרבה ביום אחד.')
   else tips.push(`כל הכבוד על ההתמדה — ${activeDays.length} ימי תרגול החודש! שמרו על הקצב.`)
   tips.push(STEP_TIPS[current.id])
   if (perStep.step7 === 0 && perStep.step2 > 0) tips.push('נסו את סצנות הדיבור בשלב 7 — תרגול שיחה אמיתית עם דמויות מדברות.')

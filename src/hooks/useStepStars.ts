@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
-import { pushProgress } from '@/lib/progressSync'
+import { pushProgress, recordActivity } from '@/lib/progressSync'
 
 const STORAGE_KEY = 'smalltalk_stepstars'
 const CHANGE_EVENT = 'smalltalk-stepstars-change'
@@ -29,6 +29,7 @@ export function awardStepStar(step: StarStep, amount = 1) {
   const next = { ...current, [step]: (current[step] ?? 0) + Math.max(1, Math.floor(amount)) }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   pushProgress({ stepStars: next }) // background server sync when signed in
+  recordActivity(Math.max(1, Math.floor(amount)))
   window.dispatchEvent(new Event(CHANGE_EVENT))
 }
 

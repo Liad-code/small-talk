@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { FamilyChallengeWidget } from '@/components/perks/FamilyChallengeWidget'
+import { HomeworkWidget } from '@/components/teacher/Homework'
 import { Mascot } from '@/components/ui/Mascot'
 import { useProgress } from '@/hooks/useProgress'
 import { SUBJECTS, CATEGORIES } from '@/data/subjects'
@@ -24,6 +25,7 @@ export function AppHome() {
   return (
     <div className="min-h-screen overflow-x-hidden">
       <Header />
+      <HomeworkWidget />
       <FamilyChallengeWidget />
 
       {/* ── Hero ───────────────────────────────────────────────────── */}

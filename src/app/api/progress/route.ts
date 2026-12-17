@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { getSessionUserId, getActiveChild } from '@/lib/children'
 import { rateLimit, TOO_MANY } from '@/lib/rateLimit'
+import { recordExercises } from '@/lib/teacher'
 import { childTotalStars, recordStars } from '@/lib/stars'
 
 export const dynamic = 'force-dynamic'
@@ -24,7 +25,10 @@ const payloadSchema = z.object({
       stars: z.number().int().min(0).max(1_000_000),
     })
     .optional(),
-  stepStars: z.record(z.enum(['step2', 'step3', 'step4', 'step5', 'step6', 'step7']), z.number().int().min(0).max(1_000_000)).optional(),
+  // partialRecord: a child has stars in SOME steps (zod 4's record() would demand every step and reject the save)
+  stepStars: z.partialRecord(z.enum(['step2', 'step3', 'step4', 'step5', 'step6', 'step7']), z.number().int().min(0).max(1_000_000)).optional(),
+  // stars just earned, by exercise page (deltas, not totals)
+  activity: z.record(z.string().max(120), z.number().int().min(1).max(50)).optional(),
 })
 
 /** GET: full progress snapshot for the active child (server is source of truth). */
@@ -83,7 +87,7 @@ export async function POST(req: Request) {
 
   const parsed = payloadSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: 'invalid' }, { status: 400 })
-  const { subjects, step1, stepStars } = parsed.data
+  const { subjects, step1, stepStars, activity } = parsed.data
 
   const ops = []
 
@@ -150,5 +154,7 @@ export async function POST(req: Request) {
     await db.$transaction(ops)
     await recordStars(child.id, (await childTotalStars(child.id)) - before).catch(e => console.error('recordStars', e))
   }
+  // Extra for teachers and homework — never lets the progress save itself fail.
+  if (activity) await recordExercises(child.id, activity).catch(e => console.error('recordExercises', e))
   return NextResponse.json({ ok: true })
 }

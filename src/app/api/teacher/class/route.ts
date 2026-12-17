@@ -4,45 +4,28 @@ import { z } from 'zod'
 import { rateLimit, TOO_MANY } from '@/lib/rateLimit'
 import { db } from '@/lib/db'
 import { getSessionUserId } from '@/lib/children'
-import { summarizeProgress } from '@/lib/progressSummary'
 import { canUseClass, ensureClassroom } from '@/lib/billing/service'
+import { classOverview } from '@/lib/teacher'
 
 export const dynamic = 'force-dynamic'
 
 /**
- * The teacher's class: code + every student (child profile that joined with the
- * code) with progress. Only the profile's display name/avatar and progress are
- * shared — never the parent's name or email.
+ * The teacher's students: code + every child profile that joined with it. Only the profile's
+ * name/avatar and learning activity are shared — never the parent's name or email.
  */
 export async function GET() {
   if (!TEACHERS_ENABLED) return NextResponse.json({ error: 'teachers_off' }, { status: 404 })
   const userId = await getSessionUserId()
   if (!userId) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
 
-  const classroom = await db.classroom.findUnique({
-    where: { teacherId: userId },
-    include: {
-      members: {
-        orderBy: { joinedAt: 'asc' },
-        select: { joinedAt: true, child: { select: { id: true, displayName: true, avatar: true } } },
-      },
-    },
-  })
   const allowed = await canUseClass(userId)
-  if (!classroom) return NextResponse.json({ classroom: null, allowed })
-
-  const progress = allowed ? await summarizeProgress(classroom.members.map(m => m.child.id)) : new Map()
-  return NextResponse.json({
-    allowed,
-    classroom: { name: classroom.name, code: classroom.code, createdAt: classroom.createdAt },
-    students: allowed
-      ? classroom.members.map(m => ({ ...m.child, joinedAt: m.joinedAt, ...progress.get(m.child.id) }))
-      : [],
-    studentCount: classroom.members.length,
-  })
+  if (allowed) return NextResponse.json({ allowed, classroom: await classOverview(userId) })
+  // No active plan: the class is kept, its data is not shown.
+  const c = await db.classroom.findUnique({ where: { teacherId: userId }, select: { _count: { select: { members: true } } } })
+  return NextResponse.json({ allowed, classroom: null, waitingStudents: c?._count.members ?? 0 })
 }
 
-/** Create my class (free while the site is free; otherwise needs the teacher plan). */
+/** Create my class (also done automatically after the teacher plan is paid). */
 export async function POST(req: Request) {
   if (!rateLimit(req, 'class-create', 5, 60_000)) return NextResponse.json(TOO_MANY, { status: 429 })
   if (!TEACHERS_ENABLED) return NextResponse.json({ error: 'teachers_off' }, { status: 404 })
@@ -53,9 +36,9 @@ export async function POST(req: Request) {
   return NextResponse.json({ classroom: { name: classroom.name, code: classroom.code } }, { status: 201 })
 }
 
-/** Rename the class. */
+/** Rename the class (families see this name). */
 export async function PATCH(req: Request) {
-  if (!rateLimit(req, 'class-mutate', 20, 60_000)) return NextResponse.json(TOO_MANY, { status: 429 })
+  if (!rateLimit(req, 'class-mutate', 60, 60_000)) return NextResponse.json(TOO_MANY, { status: 429 })
   if (!TEACHERS_ENABLED) return NextResponse.json({ error: 'teachers_off' }, { status: 404 })
   const userId = await getSessionUserId()
   if (!userId) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })

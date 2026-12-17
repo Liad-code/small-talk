@@ -44,11 +44,20 @@ export function hasLocalProgress(): boolean {
 let pushTimer: ReturnType<typeof setTimeout> | null = null
 let pending: Record<string, unknown> = {}
 
-export function pushProgress(partial: { subjects?: unknown; step1?: unknown; stepStars?: unknown }) {
+export function pushProgress(partial: { subjects?: unknown; step1?: unknown; stepStars?: unknown; activity?: unknown }) {
   if (!syncEnabled) return
   pending = { ...pending, ...partial }
   if (pushTimer) clearTimeout(pushTimer)
   pushTimer = setTimeout(sendPending, 800)
+}
+
+/** A star was just earned on this page → tells the server which exercise it was (teacher's view, homework). */
+export function recordActivity(amount: number) {
+  if (!syncEnabled || typeof window === 'undefined' || amount < 1) return
+  const path = window.location.pathname.replace(/\/+$/, '')
+  const activity = { ...((pending.activity as Record<string, number> | undefined) ?? {}) }
+  activity[path] = (activity[path] ?? 0) + Math.floor(amount)
+  pushProgress({ activity })
 }
 
 function sendPending() {

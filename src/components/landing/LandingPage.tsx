@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
+import { HomeworkWidget } from '@/components/teacher/Homework'
 import { Mascot } from '@/components/ui/Mascot'
 import { CATEGORIES } from '@/data/subjects'
-import { PARENT_TIERS } from '@/lib/billing/plans'
+import { PARENT_TIERS, TEACHERS_ENABLED, TEACHER_MONTHLY } from '@/lib/billing/plans'
 import { PERKS, newPerksAtTier, perksForTier, type PerkId, type TierIndex } from '@/lib/billing/perks'
 import { LANDING_FAQ as FAQ, PATH, SCENES } from './content'
 import { Kicker, LANDING_CSS, Phone, PrimaryCta, Reveal, SecondaryAuthLink, ils, withEnglish } from './ui'
@@ -96,6 +97,7 @@ export function LandingPage() {
     <div ref={rootRef} className="lp min-h-screen overflow-x-clip">
       <style dangerouslySetInnerHTML={{ __html: LANDING_CSS }} />
       <Header />
+      <HomeworkWidget />
 
       <main dir="rtl">
         {/* ═══ 1. HERO ══════════════════════════════════════════════════ */}
@@ -497,6 +499,29 @@ export function LandingPage() {
           </div>
         </section>
 
+        {/* ═══ 7b. TEACHERS ═════════════════════════════════════════════ */}
+        {TEACHERS_ENABLED && (
+          <section id="teachers" className="px-4 sm:px-6 pt-16 md:pt-24 scroll-mt-16">
+            <Reveal className="max-w-5xl mx-auto">
+              <div className="rounded-[2rem] bg-[#E6F7EF] px-6 py-9 sm:px-10 sm:py-12 grid md:grid-cols-[1.1fr_1fr] gap-8 items-center">
+                <div>
+                  <h2 className="lp-h font-extrabold text-[1.9rem] sm:text-4xl leading-tight">מלמדים אנגלית? יש לכם מקום משלכם.</h2>
+                  <p className="mt-3 text-lg font-semibold text-[color:var(--ink-2)] leading-relaxed">
+                    התלמידים מתחברים אליכם עם קוד, ואתם רואים מה כל אחד תרגל בין השיעורים.
+                  </p>
+                  <p className="mt-4 font-extrabold"><span className="lp-num text-3xl">{ils(TEACHER_MONTHLY)}</span> לחודש, לכל התלמידים</p>
+                  <Link href="/teacher" className="lp-btn lp-btn-md mt-5 inline-flex">למנוי המורים</Link>
+                </div>
+                <ul className="flex flex-col gap-3 font-bold text-[color:var(--ink)]">
+                  {['שיעורי בית שמסומנים לבד כשהתלמיד מסיים', 'דף אישי לכל תלמיד ויומן שיעורים פרטי', 'דפי עבודה מוכנים להדפסה', 'דוח חודשי להורים, עם מילה אישית מכם'].map(t => (
+                    <li key={t} className="flex gap-2.5 items-start"><span aria-hidden="true" className="text-emerald-700">✓</span>{t}</li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          </section>
+        )}
+
         {/* ═══ 8. FAQ ═══════════════════════════════════════════════════ */}
         <section className="px-4 sm:px-6 py-16 md:py-24">
           <div className="max-w-3xl mx-auto">
@@ -548,6 +573,7 @@ export function LandingPage() {
           <Link href="/english-letters" className="hover:text-[color:var(--violet)] no-underline px-2.5 py-2">האותיות באנגלית</Link>
           <span aria-hidden="true" className="py-2">·</span>
           <Link href="/guides" className="hover:text-[color:var(--violet)] no-underline px-2.5 py-2">מדריכים להורים</Link>
+          {TEACHERS_ENABLED && <><span aria-hidden="true" className="py-2">·</span><Link href="/teacher" className="hover:text-[color:var(--violet)] no-underline px-2.5 py-2">למורים לאנגלית</Link></>}
         </nav>
         <nav className="flex flex-wrap justify-center gap-x-1" aria-label="מידע משפטי">
           <Link href="/legal/terms" className="hover:text-[color:var(--violet)] no-underline px-2.5 py-2">תנאי שימוש</Link>

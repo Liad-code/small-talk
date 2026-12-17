@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { HomeworkWidget } from '@/components/teacher/Homework'
 
 /** The free taste (lib/freeTier.ts) — one link per free area. Keep in step with FREE_PREFIXES. */
 const FREE_AREAS = [
@@ -21,6 +22,8 @@ export function FreeTasteBanner({ current = '/step1' }: { current?: string }) {
   }, [])
   if (!show) return null
   return (
+    <>
+    <HomeworkWidget />
     <div className="max-w-xl mx-auto px-4 mt-4" dir="rtl">
       <div className="bg-gradient-to-l from-purple-500 to-indigo-500 text-white rounded-3xl px-4 sm:px-5 py-4 shadow-lg">
         <div className="font-display font-bold text-lg">🎁 התרגולים החינמיים שלכם</div>
@@ -49,5 +52,6 @@ export function FreeTasteBanner({ current = '/step1' }: { current?: string }) {
         <Link href="/pricing" className="inline-block mt-1.5 bg-white text-primary font-black text-sm rounded-full px-4 py-1.5 no-underline">לכל התוכנית — מ-₪39 לחודש ←</Link>
       </div>
     </div>
+    </>
   )
 }

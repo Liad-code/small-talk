@@ -1,10 +1,11 @@
 import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { paywallEnabled } from '@/lib/entitlements'
-import { quoteParent, quoteTeacher, toShekels, TEACHERS_ENABLED, type Plan, type Quote } from './plans'
+import { quoteParent, quoteTeacher, toShekels, CLASS_DISCOUNT_PERCENT, TEACHERS_ENABLED, type Plan, type Quote } from './plans'
 import {
   hasAccess, extendPeriod, refFor, findRef, readNotice, amountMatches, newClassCode, field, str,
 } from './policy'
+import { isAdminEmail } from '@/lib/adminEmails'
 import { createPaymentLink, notifyOwner, updateDirectDebit, type DirectDebitRef } from './make'
 
 const ils = (agorot: number) => `₪${toShekels(agorot)}`
@@ -19,7 +20,7 @@ async function teacherIsPaying(teacherId: string): Promise<boolean> {
 
 /** Children of this parent that sit in the class of a paying teacher. */
 async function discountedChildren(userId: string): Promise<number> {
-  if (!TEACHERS_ENABLED) return 0
+  if (!TEACHERS_ENABLED || CLASS_DISCOUNT_PERCENT === 0) return 0
   const members = await db.classMember.findMany({
     where: { child: { userId } },
     select: { classroom: { select: { teacherId: true } } },
@@ -390,7 +391,7 @@ export async function ensureClassroom(teacherId: string) {
   const user = await db.user.findUnique({ where: { id: teacherId }, select: { name: true } })
   for (let i = 0; i < 5; i++) {
     try {
-      return await db.classroom.create({ data: { teacherId, code: newClassCode(), name: user?.name ? `הכיתה של ${user.name}` : 'הכיתה שלי' } })
+      return await db.classroom.create({ data: { teacherId, code: newClassCode(), name: (user?.name ? `התלמידים של ${user.name}` : 'התלמידים שלי').slice(0, 40) } })
     } catch (e) {
       if (i === 4) throw e // code collision — try another code
     }
@@ -398,11 +399,13 @@ export async function ensureClassroom(teacherId: string) {
   throw new Error('unreachable')
 }
 
-/** Teachers see the class view when they pay for the teacher plan (or while the site is free). */
+/** Teachers see the class view when they pay for the teacher plan (admins always; everyone while the site is free). */
 export async function canUseClass(userId: string): Promise<boolean> {
   if (!TEACHERS_ENABLED) return false
   if (!paywallEnabled()) return true
-  return teacherIsPaying(userId)
+  if (await teacherIsPaying(userId)) return true
+  const u = await db.user.findUnique({ where: { id: userId }, select: { role: true, email: true } })
+  return !!u && (u.role === 'ADMIN' || isAdminEmail(u.email))
 }
 
 /** For the recurring webhook route: Grow's webhook key, wherever it sits in the payload. */

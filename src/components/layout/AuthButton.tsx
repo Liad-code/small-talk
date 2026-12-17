@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useSession, signIn, signOut } from 'next-auth/react'
+import { TEACHERS_ENABLED } from '@/lib/billing/plans'
 import { useActiveProfile } from '@/components/providers/ProfileProvider'
 
 /** Compact sign-in / avatar button for the Header. */
@@ -81,6 +82,16 @@ export function AuthButton() {
           >
             ⚙️ החשבון שלי
           </Link>
+          {TEACHERS_ENABLED && (
+            <Link
+              href="/teacher"
+              onClick={() => setMenuOpen(false)}
+              className="block w-full text-left px-3 py-2 rounded-xl font-bold text-sm text-gray-600
+                         hover:bg-purple-50 transition-colors no-underline"
+            >
+              👩‍🏫 אזור המורים
+            </Link>
+          )}
           {session.user.role === 'ADMIN' && (
             <Link
               href="/admin"

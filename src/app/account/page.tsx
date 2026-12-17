@@ -217,7 +217,7 @@ export default function AccountPage() {
               )}
               {TEACHERS_ENABLED && <div className="mt-3 text-sm font-bold">
                 <Link href="/teacher" className="text-primary no-underline hover:underline">
-                  👩‍🏫 {hasClass ? 'לכיתה שלי' : 'אתם מורים? לאזור המורה'} ←
+                  👩‍🏫 {hasClass ? 'התלמידים שלי' : 'מורים לאנגלית? לאזור המורים'} ←
                 </Link>
               </div>}
             </section>
@@ -282,7 +282,7 @@ function ClassCode({ child, discount, onChange }: { child: ChildOverview; discou
     })
     setBusy(false)
     if (res.ok) { setOpen(false); setCode(''); onChange(); return }
-    setError(res.status === 404 ? 'הקוד לא נמצא — בדקו אותו מול המורה.' : res.status === 429 ? 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.' : 'משהו השתבש, נסו שוב.')
+    setError(res.status === 404 ? 'הקוד לא נמצא. בדקו אותו מול המורה.' : res.status === 409 ? 'אצל המורה אין כרגע מקום לתלמידים נוספים.' : res.status === 429 ? 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.' : 'משהו השתבש, נסו שוב.')
   }
 
   async function leave() {
@@ -296,15 +296,15 @@ function ClassCode({ child, discount, onChange }: { child: ChildOverview; discou
   if (child.classroom) {
     return (
       <div className="mt-3 flex items-center justify-between gap-2 bg-indigo-50 border border-indigo-100 rounded-xl px-3 py-2 text-xs font-bold">
-        <span className="text-indigo-700">🏫 {child.classroom.name}</span>
-        <button onClick={leave} disabled={busy} className="text-gray-400 hover:text-red-500 cursor-pointer">יציאה מהכיתה</button>
+        <span className="text-indigo-700">👩‍🏫 {child.classroom.name}</span>
+        <button onClick={leave} disabled={busy} className="text-gray-400 hover:text-red-500 cursor-pointer">ניתוק מהמורה</button>
       </div>
     )
   }
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className="mt-3 text-xs font-bold text-indigo-500 hover:text-indigo-700 cursor-pointer">
-        🏫 יש לכם קוד כיתה מהמורה?
+        🔑 יש לכם קוד מהמורה לאנגלית?
       </button>
     )
   }
@@ -314,7 +314,8 @@ function ClassCode({ child, discount, onChange }: { child: ChildOverview; discou
         <input
           value={code}
           onChange={e => setCode(e.target.value.toUpperCase())}
-          placeholder="קוד כיתה"
+          placeholder="קוד המורה"
+          aria-label="קוד המורה"
           maxLength={12}
           dir="ltr"
           className="flex-1 min-w-0 border-2 border-indigo-200 rounded-lg px-2 py-1.5 font-black tracking-widest text-center text-gray-700 focus:outline-none focus:border-indigo-400"
@@ -322,7 +323,7 @@ function ClassCode({ child, discount, onChange }: { child: ChildOverview; discou
         <button onClick={join} disabled={busy || code.trim().length < 4} className="px-3 rounded-lg bg-indigo-500 text-white font-bold text-sm disabled:opacity-50 cursor-pointer">הצטרפות</button>
       </div>
       <p className="text-[11px] font-bold text-gray-500 mt-2">
-        המורה יראה/תראה את שם הפרופיל ({child.displayName}) ואת ההתקדמות בלבד — לא את פרטי החשבון שלכם.
+        המורה יראה את שם הפרופיל ({child.displayName}), את התרגולים ואת הכוכבים, ויוכל לתת שיעורי בית. פרטי החשבון שלכם לא מוצגים.
         {discount ? ` אם למורה יש מנוי פעיל, תקבלו ${discount}% הנחה על המנוי המשפחתי.` : ''}
       </p>
       {error && <p className="text-xs font-bold text-red-600 mt-1">{error}</p>}

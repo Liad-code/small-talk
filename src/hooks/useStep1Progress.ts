@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
-import { pushProgress, PROGRESS_REFRESH_EVENT } from '@/lib/progressSync'
+import { pushProgress, recordActivity, PROGRESS_REFRESH_EVENT } from '@/lib/progressSync'
 
 const STORAGE_KEY = 'smalltalk_step1'
 
@@ -47,6 +47,7 @@ export function useStep1Progress() {
       pushProgress({ step1: next }) // background server sync when signed in
       return next
     })
+    recordActivity(Math.floor(amount))
   }, [])
 
   const isExerciseDone = useCallback((track: string, groupId: string, exercise: string) => {

@@ -75,3 +75,15 @@ Note: a Grow recurring link allows at most 36 charges (3 years); after that the 
   app home) · ₪69 monthly report (/account/report/[child]), certificates (/account/certificates), early access
   (src/lib/earlyAccess.ts), personal support. Families may pick a higher tier than their children need.
 - Stars per day: table `StarDay`, filled by the progress sync.
+
+## Teacher plan (2026-12-17)
+
+₪69 a month for all of a private teacher's students (`TEACHER_MONTHLY` in `src/lib/billing/plans.ts`). Same Make/Grow
+checkout as families (`plan: "teacher"`), nothing to change in Make. `NEXT_PUBLIC_TEACHERS_ENABLED=false` hides it.
+
+- A student's family does **not** get a discount (`CLASS_DISCOUNT_PERCENT = 0`): every join/leave would need a manual
+  change in Grow. Instead, homework from a paying teacher opens those exercises without a family subscription,
+  up to `FREE_HOMEWORK` (5) open tasks at a time (`src/lib/teacher.ts`).
+- Data access goes through `memberOf()` / `teacherGuard()`; families never receive lesson notes, teachers never receive
+  the family's name, email or plan.
+- Needs migration `20261217120000_teacher_tools` **before** the code goes live.

@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
 import { Header } from '@/components/layout/Header'
 import { CLASS_DISCOUNT_PERCENT, PARENT_TIERS, TEACHER_MONTHLY, TEACHERS_ENABLED } from '@/lib/billing/plans'
+import { TEACHER_FEATURES } from '@/lib/billing/teacherPlan'
 import { perksForTier, type TierIndex } from '@/lib/billing/perks'
 
 type Plan = 'parent' | 'teacher'
@@ -134,8 +135,8 @@ function PricingContent() {
 
         <div className="text-center mb-6">
           <div className="text-6xl mb-3">🚀</div>
-          <h1 className="font-display text-4xl font-bold text-gray-800 mb-2">Small Talk Premium</h1>
-          <p className="font-bold text-gray-500">כל תוכנית הלימוד המלאה — כל השלבים</p>
+          <h1 className="font-display text-4xl font-bold text-gray-800 mb-2">{plan === 'teacher' && !active ? 'Small Talk למורים' : 'Small Talk Premium'}</h1>
+          <p className="font-bold text-gray-500">{plan === 'teacher' && !active ? 'מנוי אחד למורה, לכל התלמידים' : 'כל תוכנית הלימוד המלאה — כל השלבים'}</p>
         </div>
 
         {/* ── Current subscription ─────────────────────────── */}
@@ -177,7 +178,13 @@ function PricingContent() {
             )}
 
             {billing.plan === 'teacher' && (
-              <Link href="/teacher" className="btn-kid bg-primary w-full block text-center no-underline mb-3">👩‍🏫 לכיתה שלי</Link>
+              <Link href="/teacher" className="btn-kid bg-primary w-full block text-center no-underline mb-3">👩‍🏫 לתלמידים שלי</Link>
+            )}
+
+            {active && billing.plan === 'parent' && TEACHERS_ENABLED && (
+              <p className="text-xs font-bold text-gray-500 mb-3 text-center">
+                מורים לאנגלית? <Link href="/teacher" className="text-primary">כך עובד מנוי המורה</Link>. למעבר מבטלים כאן את המנוי המשפחתי, ואז מצטרפים כמורים.
+              </p>
             )}
 
             {active && !confirmCancel && (
@@ -216,7 +223,7 @@ function PricingContent() {
                   onClick={() => { setPlan(p); setError(null) }}
                   className={`rounded-xl py-2.5 font-display font-bold text-lg transition-all cursor-pointer ${plan === p ? 'bg-white shadow text-primary' : 'text-gray-500'}`}
                 >
-                  {p === 'parent' ? '👨‍👩‍👧 הורים' : '👩‍🏫 מורים'}
+                  {p === 'parent' ? '👨‍👩‍👧 משפחות' : '👩‍🏫 מורים פרטיים'}
                 </button>
               ))}
             </div>}
@@ -248,7 +255,7 @@ function PricingContent() {
                         {p.icon} <span className="font-black">{p.titleHe}</span> — <span className="font-bold text-gray-500">{p.descHe}</span>
                       </li>
                     ))}
-                    {TEACHERS_ENABLED && <li>🏫 יש לכם קוד מהמורה? הזינו אותו בפרופיל הילד וקבלו {discount}% הנחה על המנוי</li>}
+                    {TEACHERS_ENABLED && discount > 0 && <li>🏫 יש לכם קוד מהמורה? הזינו אותו בפרופיל הילד וקבלו {discount}% הנחה על המנוי</li>}
                   </ul>
                 </>
               ) : (
@@ -256,12 +263,14 @@ function PricingContent() {
                   <div className="font-display font-black text-5xl text-primary mb-1">
                     {ils(q?.monthlyAmount ?? TEACHER_MONTHLY)}<span className="text-xl text-gray-400 font-bold"> / חודש</span>
                   </div>
-                  <p className="font-bold text-gray-500 text-sm mb-5">ביטול בכל עת</p>
-                  <ul className="text-right font-bold text-gray-600 text-sm flex flex-col gap-2 mb-5 max-w-xs mx-auto">
-                    <li>✅ גישה מלאה לכל השלבים — לתרגול בכיתה</li>
-                    <li>📊 תצוגת התקדמות לכל הכיתה במקום אחד</li>
-                    <li>🔑 קוד כיתה אישי: משפחות שמצטרפות איתו מקבלות {discount}% הנחה במנוי, והתלמידים נכנסים לכיתה שלכם אוטומטית</li>
-                    <li>♾️ ללא הגבלת מספר תלמידים</li>
+                  <p className="font-bold text-gray-500 text-sm mb-5">לכל התלמידים · ביטול בכל עת</p>
+                  <ul className="text-right font-bold text-sm flex flex-col gap-3 mb-5 max-w-sm mx-auto">
+                    {TEACHER_FEATURES.map(f => (
+                      <li key={f.titleHe} className="flex gap-2.5 items-start">
+                        <span aria-hidden="true" className="text-lg leading-none mt-0.5">{f.icon}</span>
+                        <span><span className="block font-black text-gray-800">{f.titleHe}</span><span className="block text-gray-500">{f.descHe}</span></span>
+                      </li>
+                    ))}
                   </ul>
                 </>
               )}

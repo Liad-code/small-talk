@@ -1,5 +1,5 @@
 import { SITE_URL, SITE_DESCRIPTION, CONTACT_EMAIL } from '@/lib/seo'
-import { PARENT_TIERS } from '@/lib/billing/plans'
+import { PARENT_TIERS, TEACHER_MONTHLY, TEACHERS_ENABLED } from '@/lib/billing/plans'
 import { PERKS } from '@/lib/billing/perks'
 import { CATEGORY_SEO } from '@/data/seo/categoryInfo'
 import { GUIDES } from '@/data/seo/guides'
@@ -29,6 +29,10 @@ Small Talk (${SITE_URL}) is a Hebrew-language web app that teaches English to He
 ${tiers}
 A free taste of Step 1 is available after signing in with Google. No credit card needed for the taste.
 
+${TEACHERS_ENABLED ? `
+## For private English teachers
+₪${TEACHER_MONTHLY / 100} per month for all of the teacher's students: a student code, progress for each student, homework that ticks itself off, printable worksheets, monthly parent reports and a private lesson log. Details: ${SITE_URL}/teacher
+` : ''}
 ## Family extras
 ${perks}
 

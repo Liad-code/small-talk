@@ -143,11 +143,45 @@ model ClassMember {
   classroomId    String
   childProfileId String   @unique // a child is in at most one class
   joinedAt       DateTime @default(now())
+  groupName      String?  // the teacher's own label, e.g. "יום ג׳ 16:00"
 
   classroom Classroom    @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   child     ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
+  homework  Homework[]
+  notes     LessonNote[]
 
   @@index([classroomId])
+}
+
+/// One exercise the teacher gave one student. Hangs on the membership: when the child leaves
+/// the class, the homework (and the notes below) are deleted with it.
+model Homework {
+  id        String    @id @default(cuid())
+  memberId  String
+  path      String    // exercise page, from src/data/teacher/catalog.ts
+  target    Int       @default(1) // how many times to finish it (= stars)
+  progress  Int       @default(0)
+  dueDay    DateTime? @db.Date
+  note      String?
+  createdAt DateTime  @default(now())
+  doneAt    DateTime?
+
+  member ClassMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, doneAt])
+}
+
+/// The teacher's private lesson log for one student (never shown to the family).
+model LessonNote {
+  id        String   @id @default(cuid())
+  memberId  String
+  day       DateTime @db.Date
+  text      String
+  createdAt DateTime @default(now())
+
+  member ClassMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, day])
 }
 
 // ── Phase 1: child profiles + per-child progress ─────────────────────────────
@@ -168,6 +202,7 @@ model ChildProfile {
   stepStars     StepStars[]
   classMember   ClassMember?
   starDays      StarDay[]
+  exerciseDays  ExerciseDay[]
 
   @@index([userId])
 }
@@ -269,5 +304,19 @@ model StarDay {
   child ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
 
   @@unique([childProfileId, day])
+  @@index([childProfileId, day])
+}
+
+/// Stars per child per exercise page per day (Israel date) — "what did they practise" for teachers.
+model ExerciseDay {
+  id             String   @id @default(cuid())
+  childProfileId String
+  path           String
+  day            DateTime @db.Date
+  stars          Int      @default(0)
+
+  child ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([childProfileId, path, day])
   @@index([childProfileId, day])
 }

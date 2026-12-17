@@ -13,10 +13,15 @@ export const PARENT_TIERS: Tier[] = [
   { upTo: Infinity, price: 6900, labelHe: 'ללא הגבלה' }, // ₪69 (safety cap: MAX_CHILDREN in lib/children.ts)
 ]
 
-/** Teacher plan + class codes. Off for now (owner, 2026-11-22); the code stays ready behind this switch. */
-export const TEACHERS_ENABLED = process.env.NEXT_PUBLIC_TEACHERS_ENABLED === 'true'
-export const TEACHER_MONTHLY = 9900       // ₪99 per teacher per month — PLACEHOLDER (teachers are off)
-export const CLASS_DISCOUNT_PERCENT = 20  // family price −20% when a child is in a subscribed teacher's class — PLACEHOLDER
+/**
+ * Teacher plan (private English teachers) + student codes. On since 2026-12-17 (owner);
+ * NEXT_PUBLIC_TEACHERS_ENABLED=false hides it again.
+ */
+export const TEACHERS_ENABLED = process.env.NEXT_PUBLIC_TEACHERS_ENABLED !== 'false'
+export const TEACHER_MONTHLY = 6900       // ₪69 per teacher per month, any number of students (owner, 2026-12-17)
+// Family discount for a teacher's students: 0 = off. Without Grow's paid API every join/leave would mean
+// changing the family's standing order by hand, so students get open homework instead (lib/teacher.ts).
+export const CLASS_DISCOUNT_PERCENT: number = 0
 export const FIRST_MONTH_PERCENT_OFF = 0  // 0 = first month at full price (a discount would need a manual change in Grow per subscriber)
 
 export type Plan = 'parent' | 'teacher'

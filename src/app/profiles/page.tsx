@@ -1,6 +1,8 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { TEACHERS_ENABLED } from '@/lib/billing/plans'
 import { useSession, signIn } from 'next-auth/react'
 import { Header } from '@/components/layout/Header'
 import { useActiveProfile } from '@/components/providers/ProfileProvider'
@@ -221,6 +223,12 @@ export default function ProfilesPage() {
           </div>
         )}
       </div>
+
+      {TEACHERS_ENABLED && status === 'authenticated' && (
+        <p className="text-center pb-10" dir="rtl">
+          <Link href="/join" className="inline-block font-black text-primary bg-purple-50 border-2 border-purple-200 rounded-2xl px-5 py-3 no-underline hover:border-primary">🔑 יש לי קוד מהמורה</Link>
+        </p>
+      )}
 
       {/* One-time import dialog */}
       {importAsk && (
