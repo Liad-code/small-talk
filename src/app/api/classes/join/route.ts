@@ -7,6 +7,7 @@ import { getSessionUserId } from '@/lib/children'
 import { normalizeCode } from '@/lib/billing/policy'
 import { syncAmount } from '@/lib/billing/service'
 import { MAX_STUDENTS } from '@/lib/teacher'
+import { classPlan } from '@/lib/sponsor'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,7 +45,8 @@ export async function POST(req: Request) {
 
   const current = await db.classMember.findUnique({ where: { childProfileId: child.id }, select: { classroomId: true } })
   if (current?.classroomId !== classroom.id) {
-    if ((await db.classMember.count({ where: { classroomId: classroom.id } })) >= MAX_STUDENTS) {
+    const plan = await classPlan(classroom.teacherId)
+    if ((await db.classMember.count({ where: { classroomId: classroom.id } })) >= (plan?.places ?? MAX_STUDENTS)) {
       return NextResponse.json({ error: 'class_full' }, { status: 409 })
     }
     // A new membership, not an update: the previous teacher's homework and notes must not move along.

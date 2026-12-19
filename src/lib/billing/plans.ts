@@ -19,12 +19,20 @@ export const PARENT_TIERS: Tier[] = [
  */
 export const TEACHERS_ENABLED = process.env.NEXT_PUBLIC_TEACHERS_ENABLED !== 'false'
 export const TEACHER_MONTHLY = 6900       // ₪69 per teacher per month, any number of students (owner, 2026-12-17)
-// Family discount for a teacher's students: 0 = off. Without Grow's paid API every join/leave would mean
-// changing the family's standing order by hand, so students get open homework instead (lib/teacher.ts).
-export const CLASS_DISCOUNT_PERCENT: number = 0
+// Teacher plan 1: families who come with the teacher's code get this discount (owner, 2026-12-19). It is fixed
+// when the family first pays and stays while they are subscribed, so Grow never needs a manual change for it.
+
+/** Teacher plan 2: the teacher pays for the students' access, by package (owner, 2026-12-19). */
+export const TEACHER_SEAT_TIERS: Tier[] = [
+  { upTo: 10, price: 14900, labelHe: 'עד 10 תלמידים' },
+  { upTo: 25, price: 29900, labelHe: 'עד 25 תלמידים' },
+  { upTo: 50, price: 49900, labelHe: 'עד 50 תלמידים' },
+]
+export const CLASS_DISCOUNT_PERCENT: number = 20
 export const FIRST_MONTH_PERCENT_OFF = 0  // 0 = first month at full price (a discount would need a manual change in Grow per subscriber)
 
-export type Plan = 'parent' | 'teacher'
+export type Plan = 'parent' | 'teacher' | 'teacher_seats'
+export const isTeacherPlan = (p: string | null | undefined) => p === 'teacher' || p === 'teacher_seats'
 
 export interface Quote {
   plan: Plan
@@ -63,6 +71,11 @@ export function quoteParent(seats: number, discountedSeats: number, chosenTier =
 
 export function quoteTeacher(): Quote {
   return { plan: 'teacher', seats: 1, discountedSeats: 0, tier: null, tierIndex: -1, minTierIndex: -1, monthlyAmount: TEACHER_MONTHLY, firstAmount: firstMonth(TEACHER_MONTHLY) }
+}
+
+export function quoteTeacherSeats(tier = 0): Quote {
+  const i = Math.max(0, Math.min(TEACHER_SEAT_TIERS.length - 1, Math.round(tier))), t = TEACHER_SEAT_TIERS[i]
+  return { plan: 'teacher_seats', seats: t.upTo, discountedSeats: 0, tier: t.labelHe, tierIndex: i, minTierIndex: 0, monthlyAmount: t.price, firstAmount: firstMonth(t.price) }
 }
 
 export function firstMonth(monthlyAmount: number): number {

@@ -1,5 +1,5 @@
 import { SITE_URL, SITE_DESCRIPTION, CONTACT_EMAIL } from '@/lib/seo'
-import { PARENT_TIERS, TEACHER_MONTHLY, TEACHERS_ENABLED } from '@/lib/billing/plans'
+import { CLASS_DISCOUNT_PERCENT, PARENT_TIERS, TEACHER_MONTHLY, TEACHER_SEAT_TIERS, TEACHERS_ENABLED } from '@/lib/billing/plans'
 import { PERKS } from '@/lib/billing/perks'
 import { CATEGORY_SEO } from '@/data/seo/categoryInfo'
 import { GUIDES } from '@/data/seo/guides'
@@ -31,7 +31,7 @@ A free taste of Step 1 is available after signing in with Google. No credit card
 
 ${TEACHERS_ENABLED ? `
 ## For private English teachers
-₪${TEACHER_MONTHLY / 100} per month for all of the teacher's students: a student code, progress for each student, homework that ticks itself off, printable worksheets, monthly parent reports and a private lesson log. Details: ${SITE_URL}/teacher
+Two plans. (1) ₪${TEACHER_MONTHLY / 100} per month; families who join with the teacher's code get ${CLASS_DISCOUNT_PERCENT}% off their family plan. (2) The teacher pays for the students' access: ${TEACHER_SEAT_TIERS.map(t => `up to ${t.upTo} students ₪${t.price / 100}`).join(', ')} per month. Both include a student code, progress for each student, homework that ticks itself off, printable worksheets, monthly parent reports and a private lesson log. Details: ${SITE_URL}/teacher
 ` : ''}
 ## Family extras
 ${perks}

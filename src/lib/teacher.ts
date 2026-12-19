@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import { canUseClass } from '@/lib/billing/service'
+import { classPlan } from '@/lib/sponsor'
 import { summarizeProgress } from '@/lib/progressSummary'
 import { addDays, dateToDay, dayToDate, israelDay, starsBetween, weekStart } from '@/lib/stars'
 import { EXERCISES, exerciseByPath } from '@/data/teacher/catalog'
@@ -11,8 +12,6 @@ import { EXERCISES, exerciseByPath } from '@/data/teacher/catalog'
  */
 export const MAX_STUDENTS = 100
 export const MAX_OPEN_HOMEWORK = 20
-/** Open homework a student WITHOUT a family subscription may enter (the oldest first). */
-export const FREE_HOMEWORK = 5
 export const INACTIVE_DAYS = 7
 const DAY_MS = 86_400_000
 
@@ -57,6 +56,7 @@ export async function classOverview(teacherId: string) {
     },
   })
   if (!classroom) return null
+  const plan = await classPlan(teacherId)
   const ids = classroom.members.map(m => m.child.id)
   const today = israelDay()
   const from = weekStart(today)
@@ -68,7 +68,9 @@ export async function classOverview(teacherId: string) {
   return {
     name: classroom.name,
     code: classroom.code,
-    students: classroom.members.map(m => {
+    // plan 2: how many students the teacher pays for (the first ones to join get the places)
+    places: plan?.places ?? null,
+    students: classroom.members.map((m, i) => {
       const p = progress.get(m.child.id)!
       const open = m.homework.filter(h => !h.doneAt)
       const since = p.lastActive ?? m.joinedAt
@@ -84,6 +86,7 @@ export async function classOverview(teacherId: string) {
         homeworkLate: open.filter(h => h.dueDay && dateToDay(h.dueDay) < today).length,
         homeworkDone: m.homework.length - open.length,
         inactive: Date.now() - since.getTime() > INACTIVE_DAYS * DAY_MS,
+        sponsored: plan?.places != null && i < plan.places,
       }
     }),
   }
@@ -166,28 +169,6 @@ export async function homeworkForChild(childId: string) {
   })
   if (!m || !(await canUseClass(m.classroom.teacherId))) return null
   return { className: m.classroom.name, items: m.homework.map(hwView) }
-}
-
-/**
- * May this account open this exercise only because a (paying) teacher gave it as homework?
- * The first FREE_HOMEWORK open tasks of each child, plus anything finished in the last day
- * (so the page doesn't lock the moment the star is collected).
- */
-export async function homeworkUnlocks(userId: string, path: string): Promise<boolean> {
-  if (!exerciseByPath(path)) return false
-  const members = await db.classMember.findMany({
-    where: { child: { userId }, homework: { some: { path } } },
-    select: {
-      classroom: { select: { teacherId: true } },
-      homework: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { path: true, doneAt: true } },
-    },
-  })
-  for (const m of members) {
-    const open = m.homework.filter(h => !h.doneAt).slice(0, FREE_HOMEWORK)
-    const justDone = m.homework.filter(h => h.doneAt && Date.now() - h.doneAt.getTime() < DAY_MS)
-    if ([...open, ...justDone].some(h => h.path === path) && (await canUseClass(m.classroom.teacherId))) return true
-  }
-  return false
 }
 
 export const EXERCISE_COUNT = EXERCISES.length

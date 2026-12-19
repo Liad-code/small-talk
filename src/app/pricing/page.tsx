@@ -4,11 +4,11 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
 import { Header } from '@/components/layout/Header'
-import { CLASS_DISCOUNT_PERCENT, PARENT_TIERS, TEACHER_MONTHLY, TEACHERS_ENABLED } from '@/lib/billing/plans'
+import { CLASS_DISCOUNT_PERCENT, PARENT_TIERS, TEACHER_MONTHLY, TEACHER_SEAT_TIERS, TEACHERS_ENABLED } from '@/lib/billing/plans'
 import { TEACHER_FEATURES } from '@/lib/billing/teacherPlan'
 import { perksForTier, type TierIndex } from '@/lib/billing/perks'
 
-type Plan = 'parent' | 'teacher'
+type Plan = 'parent' | 'teacher' | 'teacher_seats'
 interface Quote { plan: Plan; seats: number; discountedSeats: number; tier: string | null; tierIndex: number; minTierIndex: number; monthlyAmount: number; firstAmount: number }
 interface BillingInfo {
   subscribed: boolean
@@ -21,7 +21,7 @@ interface BillingInfo {
   currentPeriodEnd: string | null
   cardSuffix: string | null
   canUndoCancel: boolean
-  quotes: { parent: Quote; teacher: Quote }
+  quotes: { parent: Quote; teacher: Quote; teacherSeats: Quote }
   prices: { classDiscountPercent: number }
   admin: boolean
   tierChosen: number
@@ -44,13 +44,15 @@ function PricingContent() {
   const success = params.get('success')
 
   const [billing, setBilling] = useState<BillingInfo | null>(null)
-  const [plan, setPlan] = useState<Plan>(TEACHERS_ENABLED && params.get('plan') === 'teacher' ? 'teacher' : 'parent')
+  const [plan, setPlan] = useState<Plan>(TEACHERS_ENABLED && params.get('plan') === 'teacher' ? 'teacher' : TEACHERS_ENABLED && params.get('plan') === 'teacher_seats' ? 'teacher_seats' : 'parent')
   const [phone, setPhone] = useState('')
   const [agree, setAgree] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [tierPick, setTierPick] = useState<number | null>(null)
+  const [seatPick, setSeatPick] = useState(0)
+  const [tierNote, setTierNote] = useState<string | null>(null)
 
   const load = useCallback(() => {
     fetch('/api/billing', { cache: 'no-store' })
@@ -70,7 +72,7 @@ function PricingContent() {
     const res = await fetch('/api/billing/checkout', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ plan, phone, tier: chosenTier }),
+      body: JSON.stringify({ plan, phone, tier: plan === 'teacher_seats' ? seatPick : chosenTier }),
     })
     const data = await res.json().catch(() => ({}))
     if (res.ok && data.url) { window.location.href = data.url; return }
@@ -89,7 +91,7 @@ function PricingContent() {
 
   const active = billing?.subscribed && billing.status !== 'canceled'
   const ending = billing?.subscribed && billing.status === 'canceled'
-  const q = billing?.quotes[plan]
+  const q = billing ? (plan === 'parent' ? billing.quotes.parent : plan === 'teacher' ? billing.quotes.teacher : billing.quotes.teacherSeats) : undefined
   const discount = billing?.prices.classDiscountPercent ?? CLASS_DISCOUNT_PERCENT
   // Family tier: what the parent picks, never below what their number of children needs.
   const minTier = billing?.quotes.parent.minTierIndex ?? 0
@@ -97,11 +99,14 @@ function PricingContent() {
   const tierPrice = PARENT_TIERS[chosenTier].price
   const discounted = (billing?.quotes.parent.discountedSeats ?? 0) > 0
   const chosenMonthly = Math.round((discounted ? tierPrice * (100 - discount) / 100 : tierPrice) / 100) * 100
+  const seatPrice = TEACHER_SEAT_TIERS[seatPick].price
+  const payNow = plan === 'parent' ? chosenMonthly : plan === 'teacher_seats' ? seatPrice : (q?.firstAmount ?? TEACHER_MONTHLY)
 
   async function changeTier(tier: number) {
     if (busy) return
     setBusy(true)
-    await fetch('/api/billing/tier', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tier }) })
+    const r = await fetch('/api/billing/tier', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tier }) }).then(x => x.json()).catch(() => null)
+    setTierNote(billing?.plan === 'teacher_seats' && !r?.exact ? 'יש לכם יותר תלמידים ממה שהחבילה הזו מכילה.' : null)
     setBusy(false)
     load()
   }
@@ -135,19 +140,19 @@ function PricingContent() {
 
         <div className="text-center mb-6">
           <div className="text-6xl mb-3">🚀</div>
-          <h1 className="font-display text-4xl font-bold text-gray-800 mb-2">{plan === 'teacher' && !active ? 'Small Talk למורים' : 'Small Talk Premium'}</h1>
-          <p className="font-bold text-gray-500">{plan === 'teacher' && !active ? 'מנוי אחד למורה, לכל התלמידים' : 'כל תוכנית הלימוד המלאה — כל השלבים'}</p>
+          <h1 className="font-display text-4xl font-bold text-gray-800 mb-2">{plan !== 'parent' && !active ? 'Small Talk למורים' : 'Small Talk Premium'}</h1>
+          <p className="font-bold text-gray-500">{plan !== 'parent' && !active ? 'שני מסלולים למורים פרטיים' : 'כל תוכנית הלימוד המלאה — כל השלבים'}</p>
         </div>
 
         {/* ── Current subscription ─────────────────────────── */}
         {status === 'authenticated' && billing && (active || ending) && (
           <div className="bg-white border-4 border-green-300 rounded-3xl p-6 shadow-lg mb-6">
             <h2 className="font-display font-bold text-xl text-gray-800 mb-3">
-              {billing.plan === 'teacher' ? '👩‍🏫 מנוי מורה' : '👨‍👩‍👧 מנוי הורים'}
+              {billing.plan === 'teacher' ? '👩‍🏫 מנוי מורה' : billing.plan === 'teacher_seats' ? '👩‍🏫 מנוי מורה לתלמידים' : '👨‍👩‍👧 מנוי הורים'}
             </h2>
             <ul className="font-bold text-gray-600 text-sm flex flex-col gap-1.5 mb-4">
               {billing.plan === 'parent' && (
-                <li>🧒 {billing.seats} {billing.seats === 1 ? 'ילד' : 'ילדים'}{billing.discountedSeats > 0 && ` · ${billing.discountedSeats} בהנחת כיתה`}</li>
+                <li>🧒 {billing.seats} {billing.seats === 1 ? 'ילד' : 'ילדים'}{billing.discountedSeats > 0 && ' · בהנחת מורה'}</li>
               )}
               {billing.monthlyAmount !== null && <li>💳 {ils(billing.monthlyAmount)} לחודש{billing.cardSuffix && ` · כרטיס ****${billing.cardSuffix}`}</li>}
               {active && <li>📅 החיוב הבא: {date(billing.currentPeriodEnd)}</li>}
@@ -177,7 +182,27 @@ function PricingContent() {
               </div>
             )}
 
-            {billing.plan === 'teacher' && (
+            {active && billing.plan === 'teacher_seats' && (
+              <div className="mb-4">
+                <div className="text-xs font-black text-gray-400 mb-1.5">החבילה שלכם</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {TEACHER_SEAT_TIERS.map((t, i) => {
+                    const current = billing.tierChosen === i
+                    return (
+                      <button key={t.labelHe} onClick={() => !current && changeTier(i)} disabled={busy || current}
+                        className={`rounded-2xl border-2 py-2 text-center cursor-pointer disabled:cursor-default ${current ? 'border-primary bg-purple-50' : 'border-gray-200 hover:border-primary'}`}>
+                        <div className="font-display font-black text-xl text-primary">{ils(t.price)}</div>
+                        <div className="text-[11px] font-bold text-gray-500">{t.labelHe}</div>
+                      </button>
+                    )
+                  })}
+                </div>
+                {tierNote && <p className="text-xs font-bold text-red-600 mt-1.5">{tierNote}</p>}
+                <p className="text-[11px] font-bold text-gray-400 mt-1.5">שינוי חבילה נכנס לתוקף מהחיוב הבא. מקומות נוספים נפתחים מיד.</p>
+              </div>
+            )}
+
+            {(billing.plan === 'teacher' || billing.plan === 'teacher_seats') && (
               <Link href="/teacher" className="btn-kid bg-primary w-full block text-center no-underline mb-3">👩‍🏫 לתלמידים שלי</Link>
             )}
 
@@ -220,8 +245,8 @@ function PricingContent() {
               {(['parent', 'teacher'] as const).map(p => (
                 <button
                   key={p}
-                  onClick={() => { setPlan(p); setError(null) }}
-                  className={`rounded-xl py-2.5 font-display font-bold text-lg transition-all cursor-pointer ${plan === p ? 'bg-white shadow text-primary' : 'text-gray-500'}`}
+                  onClick={() => { if ((p === 'parent') !== (plan === 'parent')) setPlan(p); setError(null) }}
+                  className={`rounded-xl py-2.5 font-display font-bold text-lg transition-all cursor-pointer ${(p === 'parent') === (plan === 'parent') ? 'bg-white shadow text-primary' : 'text-gray-500'}`}
                 >
                   {p === 'parent' ? '👨‍👩‍👧 משפחות' : '👩‍🏫 מורים פרטיים'}
                 </button>
@@ -255,15 +280,35 @@ function PricingContent() {
                         {p.icon} <span className="font-black">{p.titleHe}</span> — <span className="font-bold text-gray-500">{p.descHe}</span>
                       </li>
                     ))}
-                    {TEACHERS_ENABLED && discount > 0 && <li>🏫 יש לכם קוד מהמורה? הזינו אותו בפרופיל הילד וקבלו {discount}% הנחה על המנוי</li>}
+                    {TEACHERS_ENABLED && discount > 0 && <li>👩‍🏫 קיבלתם קוד מהמורה? <Link href="/join" className="text-primary">הזינו אותו כאן</Link> לפני התשלום, וקבלו {discount}% הנחה על המנוי</li>}
                   </ul>
                 </>
               ) : (
                 <>
-                  <div className="font-display font-black text-5xl text-primary mb-1">
-                    {ils(q?.monthlyAmount ?? TEACHER_MONTHLY)}<span className="text-xl text-gray-400 font-bold"> / חודש</span>
+                  {/* two teacher plans */}
+                  <div className="flex flex-col gap-3 mb-5 text-right">
+                    <button onClick={() => setPlan('teacher')} aria-pressed={plan === 'teacher'} className={`rounded-2xl border-2 p-4 cursor-pointer transition-all ${plan === 'teacher' ? 'border-primary bg-purple-50 shadow' : 'border-gray-200 hover:border-purple-200'}`}>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-display font-black text-lg text-gray-800">ההורים מצטרפים בהנחה</span>
+                        <span className="font-display font-black text-2xl text-primary whitespace-nowrap">{ils(TEACHER_MONTHLY)}<span className="text-sm text-gray-400"> / חודש</span></span>
+                      </div>
+                      <p className="text-sm font-bold text-gray-500 mt-1">אתם משלמים רק על הכלים. משפחות שמצטרפות עם הקוד שלכם מקבלות {discount}% הנחה על המנוי המשפחתי.</p>
+                    </button>
+                    <div role="button" tabIndex={0} onClick={() => setPlan('teacher_seats')} onKeyDown={e => e.key === 'Enter' && setPlan('teacher_seats')} aria-pressed={plan === 'teacher_seats'} className={`rounded-2xl border-2 p-4 cursor-pointer transition-all ${plan === 'teacher_seats' ? 'border-primary bg-purple-50 shadow' : 'border-gray-200 hover:border-purple-200'}`}>
+                      <span className="font-display font-black text-lg text-gray-800">אתם משלמים על התלמידים</span>
+                      <p className="text-sm font-bold text-gray-500 mt-1">התלמידים מקבלים גישה מלאה בלי מנוי משפחתי. ההורה רק מתחבר ומזין את הקוד שלכם.</p>
+                      <div className="grid grid-cols-3 gap-2 mt-3">
+                        {TEACHER_SEAT_TIERS.map((t, i) => (
+                          <button key={t.labelHe} onClick={e => { e.stopPropagation(); setPlan('teacher_seats'); setSeatPick(i) }} aria-pressed={plan === 'teacher_seats' && seatPick === i}
+                            className={`rounded-xl border-2 py-2 text-center cursor-pointer ${plan === 'teacher_seats' && seatPick === i ? 'border-primary bg-white' : 'border-gray-100 bg-white/60'}`}>
+                            <div className="font-display font-black text-xl text-primary">{ils(t.price)}</div>
+                            <div className="text-[11px] font-bold text-gray-500">{t.labelHe}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                  <p className="font-bold text-gray-500 text-sm mb-5">לכל התלמידים · ביטול בכל עת</p>
+                  <p className="font-bold text-gray-500 text-sm mb-3">בשני המסלולים: כל הכלים למורה · ביטול בכל עת</p>
                   <ul className="text-right font-bold text-sm flex flex-col gap-3 mb-5 max-w-sm mx-auto">
                     {TEACHER_FEATURES.map(f => (
                       <li key={f.titleHe} className="flex gap-2.5 items-start">
@@ -291,14 +336,20 @@ function PricingContent() {
                         <span>{ils(tierPrice)}</span>
                       </div>
                     )}
+                    {plan === 'teacher_seats' && (
+                      <div className="flex justify-between">
+                        <span>חבילה: {TEACHER_SEAT_TIERS[seatPick].labelHe}</span>
+                        <span>{ils(seatPrice)}</span>
+                      </div>
+                    )}
                     {plan === 'parent' && discounted && (
                       <div className="flex justify-between text-green-700">
-                        <span>🏫 הנחת כיתה ({discount}%)</span>
+                        <span>👩‍🏫 הנחת מורה ({discount}%)</span>
                         <span>−{ils(tierPrice - chosenMonthly)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-gray-800">
-                      <span>חיוב חודשי</span><span>{ils(plan === 'parent' ? chosenMonthly : q.monthlyAmount)}</span>
+                      <span>חיוב חודשי</span><span>{ils(payNow)}</span>
                     </div>
                   </div>
                   {plan === 'parent' && (
@@ -332,7 +383,7 @@ function PricingContent() {
 
                   {billing.checkoutAvailable ? (
                     <button onClick={startCheckout} disabled={busy || !agree || !phone.trim()} className="btn-kid bg-green-500 w-full disabled:opacity-50">
-                      {busy ? 'פותחים את עמוד התשלום…' : `🔒 לתשלום מאובטח ב-Grow — ${ils(plan === 'parent' ? chosenMonthly : q.firstAmount)}`}
+                      {busy ? 'פותחים את עמוד התשלום…' : `🔒 לתשלום מאובטח ב-Grow — ${ils(payNow)}`}
                     </button>
                   ) : (
                     <div className="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 text-center font-bold text-blue-800 text-sm">

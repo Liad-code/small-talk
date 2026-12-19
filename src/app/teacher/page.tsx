@@ -67,7 +67,7 @@ export default function TeacherPage() {
         : sort === 'stars' ? b.weekStars - a.weekStars
           : Number(needsAttention(b)) - Number(needsAttention(a)) || b.weekStars - a.weekStars)
   const stats = [
-    { n: c.students.length, label: 'תלמידים', tone: 'text-indigo-700' },
+    { n: c.places ? `${Math.min(c.students.length, c.places)}/${c.places}` : c.students.length, label: c.places ? 'מקומות בשימוש' : 'תלמידים', tone: 'text-indigo-700' },
     { n: c.students.filter(s => s.weekStars > 0).length, label: 'תרגלו השבוע', tone: 'text-green-700' },
     { n: c.students.reduce((n, s) => n + s.homeworkOpen, 0), label: 'משימות פתוחות', tone: 'text-amber-700' },
   ]
@@ -76,6 +76,11 @@ export default function TeacherPage() {
     <TeacherShell>
       <h1 className="font-display text-3xl font-bold text-gray-800 mb-4">התלמידים שלי</h1>
       <CodeCard code={c.code} name={c.name} onRename={rename} />
+      {c.places != null && c.students.length > c.places && (
+        <p className="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 mt-3 font-bold text-amber-900 text-sm">
+          יש לכם יותר תלמידים ממה שהחבילה מכילה. התלמידים שהצטרפו אחרונים צריכים מנוי משפחתי. <Link href="/pricing" className="text-primary">להגדלת החבילה</Link>
+        </p>
+      )}
 
       <nav className="grid grid-cols-3 gap-2 sm:gap-3 my-4" aria-label="כלים למורה">
         {[
@@ -142,8 +147,9 @@ export default function TeacherPage() {
                         <span className="block text-[11px] font-bold text-gray-500 mt-0.5">השבוע</span>
                       </span>
                     </span>
-                    {(s.inactive || s.homeworkOpen + s.homeworkDone > 0) && (
+                    {(s.inactive || s.homeworkOpen + s.homeworkDone > 0 || (c.places != null && !s.sponsored)) && (
                       <span className="flex flex-wrap gap-1.5 mt-2.5 text-xs font-bold">
+                        {c.places != null && !s.sponsored && <span className="bg-gray-100 text-gray-700 rounded-full px-2.5 py-1">מחוץ לחבילה</span>}
                         {s.inactive && <span className="bg-amber-100 text-amber-900 rounded-full px-2.5 py-1">יותר משבוע בלי תרגול</span>}
                         {s.homeworkLate > 0 && <span className="bg-red-100 text-red-800 rounded-full px-2.5 py-1">{s.homeworkLate === 1 ? 'משימה אחת באיחור' : `${s.homeworkLate} משימות באיחור`}</span>}
                         {onTime > 0 && <span className="bg-indigo-50 text-indigo-800 rounded-full px-2.5 py-1">{onTime === 1 ? 'משימה אחת פתוחה' : `${onTime} משימות פתוחות`}</span>}

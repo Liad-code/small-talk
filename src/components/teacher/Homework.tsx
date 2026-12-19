@@ -13,7 +13,7 @@ const dueText = (h: HomeworkItem) => {
   return h.late ? `היה עד ${date}` : `עד ${date}`
 }
 
-/** One homework task the child can tap. A full page load on purpose: the server opens locked exercises. */
+/** One homework task the child can tap. `locked` = the family has no access to the app yet (→ pricing). */
 export function HomeworkCard({ h }: { h: HomeworkItem }) {
   const body = (
     <>
@@ -30,11 +30,12 @@ export function HomeworkCard({ h }: { h: HomeworkItem }) {
       </span>
       {h.doneAt
         ? <span className="bg-green-100 text-green-900 font-black rounded-full px-3 py-1.5 text-sm">✓ סיימת!</span>
-        : <span className={`font-black rounded-full px-4 py-2 text-sm whitespace-nowrap ${h.locked ? 'bg-gray-100 text-gray-600' : 'bg-green-700 text-white'}`}>{h.locked ? '🔒 אחר כך' : 'מתחילים'}</span>}
+        : <span className={`font-black rounded-full px-4 py-2 text-sm whitespace-nowrap ${h.locked ? 'bg-gray-100 text-gray-600' : 'bg-green-700 text-white'}`}>{h.locked ? '🔒 במנוי' : 'מתחילים'}</span>}
     </>
   )
   const cls = `flex items-center gap-3 bg-white rounded-2xl border-2 px-4 py-3 ${h.doneAt ? 'border-green-200' : 'border-indigo-100'}`
-  return h.doneAt || h.locked
+  if (h.locked && !h.doneAt) return <a href="/pricing?reason=locked" className={`${cls} no-underline`}>{body}</a>
+  return h.doneAt
     ? <div className={cls}>{body}</div>
     : <a href={h.path} className={`${cls} no-underline hover:border-primary active:scale-[.99] transition`}>{body}</a>
 }

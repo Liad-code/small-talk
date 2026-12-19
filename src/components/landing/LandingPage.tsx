@@ -5,7 +5,7 @@ import { Header } from '@/components/layout/Header'
 import { HomeworkWidget } from '@/components/teacher/Homework'
 import { Mascot } from '@/components/ui/Mascot'
 import { CATEGORIES } from '@/data/subjects'
-import { PARENT_TIERS, TEACHERS_ENABLED, TEACHER_MONTHLY } from '@/lib/billing/plans'
+import { CLASS_DISCOUNT_PERCENT, PARENT_TIERS, TEACHERS_ENABLED, TEACHER_MONTHLY, TEACHER_SEAT_TIERS } from '@/lib/billing/plans'
 import { PERKS, newPerksAtTier, perksForTier, type PerkId, type TierIndex } from '@/lib/billing/perks'
 import { LANDING_FAQ as FAQ, PATH, SCENES } from './content'
 import { Kicker, LANDING_CSS, Phone, PrimaryCta, Reveal, SecondaryAuthLink, ils, withEnglish } from './ui'
@@ -509,7 +509,10 @@ export function LandingPage() {
                   <p className="mt-3 text-lg font-semibold text-[color:var(--ink-2)] leading-relaxed">
                     התלמידים מתחברים אליכם עם קוד, ואתם רואים מה כל אחד תרגל בין השיעורים.
                   </p>
-                  <p className="mt-4 font-extrabold"><span className="lp-num text-3xl">{ils(TEACHER_MONTHLY)}</span> לחודש, לכל התלמידים</p>
+                  <ul className="mt-4 flex flex-col gap-2 font-bold text-[color:var(--ink-2)]">
+                    <li><span className="lp-num font-extrabold text-2xl text-[color:var(--ink)]">{ils(TEACHER_MONTHLY)}</span> לחודש, והמשפחות של התלמידים מקבלות {CLASS_DISCOUNT_PERCENT}% הנחה</li>
+                    <li>או מ-<span className="lp-num font-extrabold text-2xl text-[color:var(--ink)]">{ils(TEACHER_SEAT_TIERS[0].price)}</span> לחודש, ואתם משלמים על התלמידים</li>
+                  </ul>
                   <Link href="/teacher" className="lp-btn lp-btn-md mt-5 inline-flex">למנוי המורים</Link>
                 </div>
                 <ul className="flex flex-col gap-3 font-bold text-[color:var(--ink)]">

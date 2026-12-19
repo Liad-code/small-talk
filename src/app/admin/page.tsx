@@ -91,7 +91,7 @@ export default function AdminPage() {
                 <StatCard label="פרופילי ילדים" value={stats.totalChildren} />
                 <StatCard label="ילדים פעילים (7 ימים)" value={stats.activeChildren7} />
                 <StatCard label="כוכבים שנצברו" value={stats.totalStars.toLocaleString()} />
-                <StatCard label="מנויים פעילים" value={subCount('parent') + subCount('teacher')} sub={`${subCount('parent')} הורים · ${subCount('teacher')} מורים`} />
+                <StatCard label="מנויים פעילים" value={subCount('parent') + subCount('teacher') + subCount('teacher_seats')} sub={`${subCount('parent')} הורים · ${subCount('teacher') + subCount('teacher_seats')} מורים`} />
               </div>
             )}
 

@@ -57,7 +57,7 @@ export default function JoinPage({ params }: { params: { code?: string[] } }) {
         setPick(child.id)
       }
       const r = await fetch('/api/classes/join', { method: 'POST', headers: json, body: JSON.stringify({ childId: child.id, code }) })
-      if (!r.ok) { setError(r.status === 409 ? 'אצל המורה אין כרגע מקום לתלמידים נוספים.' : 'החיבור לא הצליח. נסו שוב.'); setBusy(false); return }
+      if (!r.ok) { setError(r.status === 409 ? 'אצל המורה אין כרגע מקום לתלמידים נוספים. כדאי לפנות למורה.' : 'החיבור לא הצליח. נסו שוב.'); setBusy(false); return }
       await fetch('/api/children/active', { method: 'POST', headers: json, body: JSON.stringify({ id: child.id }) })
       await refresh()
       setJoined(child.displayName)
@@ -80,8 +80,9 @@ export default function JoinPage({ params }: { params: { code?: string[] } }) {
 
         {joined ? (
           <div className={`${box} text-center`}>
-            <p className="font-bold text-gray-600 mb-5">שיעורי הבית מהמורה יופיעו במסך הבית. אפשר לבצע אותם גם בלי מנוי, עד 5 משימות פתוחות בכל פעם.</p>
+            <p className="font-bold text-gray-600 mb-5">שיעורי הבית מהמורה יופיעו במסך הבית.</p>
             <Link href="/homework" className="btn-kid bg-primary no-underline inline-block">לשיעורי הבית</Link>
+            <p className="text-sm font-bold text-gray-500 mt-4">אין לכם מנוי? בזכות המורה, <Link href="/pricing" className="text-primary">המנוי המשפחתי בהנחה</Link>. אם המורה משלם על התלמידים, הגישה כבר פתוחה.</p>
             <p className="mt-4"><Link href="/step1" className="font-bold text-primary no-underline">להתחיל לתרגל</Link></p>
           </div>
         ) : status === 'loading' ? <p className="text-center font-bold text-gray-500 py-8">טוען...</p>

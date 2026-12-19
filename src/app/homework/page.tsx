@@ -33,7 +33,7 @@ export default function HomeworkPage() {
             {open.length === 0 && <p className="bg-green-50 border-2 border-green-200 rounded-2xl p-5 text-center font-display font-bold text-xl text-green-900">אין משימות פתוחות. כל הכבוד! 🎉</p>}
             <div className="flex flex-col gap-2.5">{open.map(h => <HomeworkCard key={h.id} h={h} />)}</div>
             {open.some(h => h.locked) && (
-              <p className="text-sm font-bold text-gray-500 mt-3">בלי מנוי אפשר לבצע 5 משימות בכל פעם. כשמסיימים משימה, הבאה נפתחת. <Link href="/pricing" className="text-primary">לכל התרגולים, במנוי</Link></p>
+              <p className="text-sm font-bold text-gray-500 mt-3">כדי לבצע את המשימות צריך מנוי. משפחות שהצטרפו עם קוד מהמורה מקבלות הנחה. <Link href="/pricing" className="text-primary">למחירים</Link></p>
             )}
             {done.length > 0 && (
               <>

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { ACCESS_COOKIE, HOMEWORK_COOKIE, SESSION_COOKIES, verifyAccessToken, verifyHomeworkToken } from '@/lib/accessToken'
+import { ACCESS_COOKIE, SESSION_COOKIES, verifyAccessToken } from '@/lib/accessToken'
 import { isFreePath, PATH_HEADER } from '@/lib/freeTier'
 
 /**
@@ -32,10 +32,6 @@ export async function middleware(req: NextRequest) {
   if (session && isFreePath(pathname)) return pass(req)
   const token = req.cookies.get(ACCESS_COOKIE)?.value
   if (session && token && (await verifyAccessToken(token, session, process.env.AUTH_SECRET))) return pass(req)
-
-  // Homework from a teacher opens that one exercise, even without a family subscription.
-  const hw = req.cookies.get(HOMEWORK_COOKIE)?.value
-  if (session && hw && (await verifyHomeworkToken(hw, session, process.env.AUTH_SECRET, pathname))) return pass(req)
 
   const url = req.nextUrl.clone()
   url.pathname = '/api/access/check'

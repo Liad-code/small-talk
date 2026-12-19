@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { signIn } from 'next-auth/react'
 import { Header } from '@/components/layout/Header'
 import { TEACHER_FEATURES } from '@/lib/billing/teacherPlan'
-import { TEACHER_MONTHLY } from '@/lib/billing/plans'
+import { CLASS_DISCOUNT_PERCENT, TEACHER_MONTHLY, TEACHER_SEAT_TIERS } from '@/lib/billing/plans'
 import { exerciseByPath } from '@/data/teacher/catalog'
 
 export function timeAgo(iso: string | Date | null): string {
@@ -54,7 +54,7 @@ export function TeacherIntro({ signedIn, waiting = 0 }: { signedIn: boolean; wai
         {signedIn
           ? <Link href="/pricing?plan=teacher" className="btn-kid bg-primary no-underline inline-block">למנוי מורה</Link>
           : <button onClick={() => signIn('google')} className="btn-kid bg-primary">👤 התחברות עם Google</button>}
-        <p className="text-xs font-bold text-gray-500 mt-3">₪{TEACHER_MONTHLY / 100} לחודש, לכל התלמידים · ביטול בכל עת</p>
+        <p className="text-xs font-bold text-gray-500 mt-3">₪{TEACHER_MONTHLY / 100} לחודש, והמשפחות מקבלות {CLASS_DISCOUNT_PERCENT}% הנחה · או מ-₪{TEACHER_SEAT_TIERS[0].price / 100} לחודש, ואתם משלמים על התלמידים</p>
       </div>
     </div>
   )

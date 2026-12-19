@@ -76,14 +76,19 @@ Note: a Grow recurring link allows at most 36 charges (3 years); after that the 
   (src/lib/earlyAccess.ts), personal support. Families may pick a higher tier than their children need.
 - Stars per day: table `StarDay`, filled by the progress sync.
 
-## Teacher plan (2026-12-17)
+## Teacher plans (2026-12-19)
 
-₪69 a month for all of a private teacher's students (`TEACHER_MONTHLY` in `src/lib/billing/plans.ts`). Same Make/Grow
-checkout as families (`plan: "teacher"`), nothing to change in Make. `NEXT_PUBLIC_TEACHERS_ENABLED=false` hides it.
+Both use the same Make/Grow checkout as families (`plan` = `teacher` or `teacher_seats`); nothing to change in Make
+unless scenario A filters on the plan value. `NEXT_PUBLIC_TEACHERS_ENABLED=false` hides them.
 
-- A student's family does **not** get a discount (`CLASS_DISCOUNT_PERCENT = 0`): every join/leave would need a manual
-  change in Grow. Instead, homework from a paying teacher opens those exercises without a family subscription,
-  up to `FREE_HOMEWORK` (5) open tasks at a time (`src/lib/teacher.ts`).
+1. `teacher` — ₪69 a month (`TEACHER_MONTHLY`). Families who join with the teacher's code before paying get 20% off
+   (`CLASS_DISCOUNT_PERCENT`). The discount is fixed at the family's first payment (`Subscription.discountedSeats`) and is
+   not recomputed when the child leaves or joins a class, so Grow never needs a manual change for it.
+2. `teacher_seats` — the teacher pays for the students: packages of 10 / 25 / 50 students (₪149 / ₪299 / ₪499,
+   `TEACHER_SEAT_TIERS`, stored in `tierChosen`). The first N children to join hold the places; their families get the
+   whole app (`lib/sponsor.ts`, used by `lib/access.ts`). A full class refuses new students. Changing package = a
+   change_amount task for the owner (like a family tier change).
+
 - Data access goes through `memberOf()` / `teacherGuard()`; families never receive lesson notes, teachers never receive
   the family's name, email or plan.
 - Needs migration `20261217120000_teacher_tools` **before** the code goes live.

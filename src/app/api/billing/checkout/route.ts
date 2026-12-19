@@ -7,7 +7,7 @@ import { normalizePhone } from '@/lib/billing/policy'
 
 export const dynamic = 'force-dynamic'
 
-const schema = z.object({ plan: z.enum(['parent', 'teacher']), phone: z.string().max(20), tier: z.number().int().min(0).max(2).optional() })
+const schema = z.object({ plan: z.enum(['parent', 'teacher', 'teacher_seats']), phone: z.string().max(20), tier: z.number().int().min(0).max(2).optional() })
 
 /** The public https origin (Grow rejects a localhost / http return address behind a proxy). */
 function siteOrigin(req: Request): string {

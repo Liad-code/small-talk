@@ -37,7 +37,7 @@ async function callMake(action: string, payload: Record<string, unknown>, timeou
 
 export interface PaymentLinkRequest {
   ref: string            // "ST<checkoutId>" — must come back in the payment notice
-  plan: 'parent' | 'teacher'
+  plan: 'parent' | 'teacher' | 'teacher_seats'
   title: string          // shown on the Grow page
   productName: string
   price: number          // ₪ (not agorot) — the FIRST charge; the site raises it to monthlyAmount right after

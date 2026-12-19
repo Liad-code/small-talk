@@ -4,7 +4,7 @@ import {
   hasAccess, addMonth, extendPeriod, findRef, refFor, readNotice, normalizePhone,
   toAgorot, parseGrowDate, amountMatches, newClassCode, normalizeCode, GRACE_DAYS,
 } from './policy.ts'
-import { quoteParent, quoteTeacher, PARENT_TIERS, TEACHER_MONTHLY, CLASS_DISCOUNT_PERCENT, FIRST_MONTH_PERCENT_OFF } from './plans.ts'
+import { quoteParent, quoteTeacher, quoteTeacherSeats, TEACHER_SEAT_TIERS, PARENT_TIERS, TEACHER_MONTHLY, CLASS_DISCOUNT_PERCENT, FIRST_MONTH_PERCENT_OFF } from './plans.ts'
 
 const day = 86_400_000
 const now = new Date('2026-12-10T10:00:00Z')
@@ -79,4 +79,14 @@ test('small helpers', () => {
   assert.equal(amountMatches(5000, 5200), false)
   assert.match(newClassCode(), /^[A-HJKMNP-Z2-9]{6}$/)
   assert.equal(normalizeCode(' ab-c 12x '), 'ABC12X')
+})
+
+test('teacher plans: ₪69 with a 20% family discount, or student packages paid by the teacher', () => {
+  assert.equal(TEACHER_MONTHLY, 6900)
+  assert.equal(CLASS_DISCOUNT_PERCENT, 20)
+  assert.deepEqual([quoteParent(1, 1).monthlyAmount, quoteParent(2, 1).monthlyAmount, quoteParent(5, 1).monthlyAmount], [3100, 3900, 5500])
+  assert.deepEqual(TEACHER_SEAT_TIERS.map(t => [t.upTo, t.price]), [[10, 14900], [25, 29900], [50, 49900]])
+  assert.deepEqual([0, 1, 2, 9].map(i => quoteTeacherSeats(i).monthlyAmount), [14900, 29900, 49900, 49900])
+  assert.equal(quoteTeacherSeats(1).seats, 25)
+  assert.equal(quoteTeacherSeats(1).plan, 'teacher_seats')
 })

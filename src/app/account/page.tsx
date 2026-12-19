@@ -26,7 +26,7 @@ interface ChildOverview {
 
 interface Billing {
   subscribed: boolean
-  plan: 'parent' | 'teacher' | null
+  plan: 'parent' | 'teacher' | 'teacher_seats' | null
   status: string | null
   monthlyAmount: number | null
   currentPeriodEnd: string | null
@@ -196,7 +196,7 @@ export default function AccountPage() {
               ) : billing?.subscribed ? (
                 <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-5 font-bold text-green-800 text-sm flex items-center justify-between gap-3 flex-wrap">
                   <span>
-                    ✅ {billing.plan === 'teacher' ? 'מנוי מורה' : 'מנוי הורים'}
+                    ✅ {billing.plan === 'parent' ? 'מנוי הורים' : 'מנוי מורה'}
                     {billing.monthlyAmount !== null && ` · ₪${Math.round(billing.monthlyAmount / 100)} לחודש`}
                     {billing.currentPeriodEnd && (billing.status === 'canceled'
                       ? ` · מסתיים ב-${new Date(billing.currentPeriodEnd).toLocaleDateString('he-IL')}`
@@ -324,7 +324,7 @@ function ClassCode({ child, discount, onChange }: { child: ChildOverview; discou
       </div>
       <p className="text-[11px] font-bold text-gray-500 mt-2">
         המורה יראה את שם הפרופיל ({child.displayName}), את התרגולים ואת הכוכבים, ויוכל לתת שיעורי בית. פרטי החשבון שלכם לא מוצגים.
-        {discount ? ` אם למורה יש מנוי פעיל, תקבלו ${discount}% הנחה על המנוי המשפחתי.` : ''}
+        {discount ? ` משפחות שמצטרפות למנוי אחרי ההצטרפות למורה מקבלות ${discount}% הנחה.` : ''}
       </p>
       {error && <p className="text-xs font-bold text-red-600 mt-1">{error}</p>}
     </div>

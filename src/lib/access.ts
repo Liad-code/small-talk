@@ -5,6 +5,7 @@ import { hasAccess } from '@/lib/billing/policy'
 import { effectiveTierIndex } from '@/lib/billing/plans'
 import { perkMinTier, type PerkId } from '@/lib/billing/perks'
 import { isAdminEmail } from '@/lib/adminEmails'
+import { sponsoredBy } from '@/lib/sponsor'
 
 /**
  * Who may use the app, and which family perks they have.
@@ -23,6 +24,7 @@ export interface Access {
   signedIn: boolean
   admin: boolean
   subscribed: boolean
+  sponsored?: boolean   // a teacher (plan 2) pays for one of the children
   app: boolean          // may use the app
   tier: number | null   // family tier for perks (admins: top tier; no subscription: null)
 }
@@ -37,7 +39,9 @@ export async function accessFor(user: { id: string; email?: string | null; role?
   else if (subscribed && sub!.plan === 'parent') {
     tier = effectiveTierIndex(await db.childProfile.count({ where: { userId: user.id } }), sub!.tierChosen)
   }
-  return { signedIn: true, admin, subscribed, app: admin || subscribed || !paywallEnabled(), tier }
+  // plan 2: a teacher pays for one of the children
+  const sponsored = !admin && !subscribed && paywallEnabled() && (await sponsoredBy(user.id))
+  return { signedIn: true, admin, subscribed, sponsored, app: admin || subscribed || sponsored || !paywallEnabled(), tier }
 }
 
 /** Access of the signed-in user (server components / route handlers). */

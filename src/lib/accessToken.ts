@@ -39,22 +39,3 @@ export async function verifyAccessToken(token: string, sessionToken: string, sec
   for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i)
   return diff === 0
 }
-
-/**
- * Opens ONE exercise page (the student's homework) for this session: `${path}~${access token}`,
- * signed over the session + the path, so it can't be moved to another page.
- */
-export const HOMEWORK_COOKIE = 'smalltalk_homework'
-const hwScope = (session: string, path: string) => `${session}|homework|${path}`
-
-export async function makeHomeworkToken(sessionToken: string, secret: string, path: string, now = Date.now()): Promise<string> {
-  return `${path}~${await makeAccessToken(hwScope(sessionToken, path), secret, now)}`
-}
-
-export async function verifyHomeworkToken(value: string, sessionToken: string, secret: string | undefined, pathname: string, now = Date.now()): Promise<boolean> {
-  const cut = value.lastIndexOf('~')
-  if (cut < 1) return false
-  const path = value.slice(0, cut)
-  if (pathname !== path && pathname !== path + '/') return false
-  return verifyAccessToken(value.slice(cut + 1), hwScope(sessionToken, path), secret, now)
-}

@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { paywallEnabled } from '@/lib/entitlements'
-import { quoteParent, quoteTeacher, toShekels, CLASS_DISCOUNT_PERCENT, TEACHERS_ENABLED, type Plan, type Quote } from './plans'
+import { quoteParent, quoteTeacher, quoteTeacherSeats, isTeacherPlan, TEACHER_SEAT_TIERS, toShekels, CLASS_DISCOUNT_PERCENT, TEACHERS_ENABLED, type Plan, type Quote } from './plans'
 import {
   hasAccess, extendPeriod, refFor, findRef, readNotice, amountMatches, newClassCode, field, str,
 } from './policy'
@@ -15,7 +15,7 @@ const ils = (agorot: number) => `₪${toShekels(agorot)}`
 /** Does this teacher's class currently give its students the discount? */
 async function teacherIsPaying(teacherId: string): Promise<boolean> {
   const sub = await db.subscription.findUnique({ where: { userId: teacherId } })
-  return sub?.plan === 'teacher' && hasAccess(sub)
+  return !!sub && isTeacherPlan(sub.plan) && hasAccess(sub)
 }
 
 /** Children of this parent that sit in the class of a paying teacher. */
@@ -30,12 +30,19 @@ async function discountedChildren(userId: string): Promise<number> {
   return n
 }
 
-/** Price for this account. `chosenTier` undefined = the tier on the subscription (or the lowest that fits). */
+/**
+ * Price for this account. `chosenTier` undefined = the tier on the subscription (or the lowest that fits).
+ * The teacher discount is decided when the family first pays and then stays (sub.discountedSeats), so joining or
+ * leaving a class later never changes what Grow charges.
+ */
 export async function quoteFor(userId: string, plan: Plan, chosenTier?: number): Promise<Quote> {
+  const sub = await db.subscription.findUnique({ where: { userId } })
   if (plan === 'teacher') return quoteTeacher()
+  if (plan === 'teacher_seats') return quoteTeacherSeats(chosenTier ?? (sub?.plan === 'teacher_seats' ? sub.tierChosen : 0))
   const seats = await db.childProfile.count({ where: { userId } })
-  const chosen = chosenTier ?? (await db.subscription.findUnique({ where: { userId }, select: { tierChosen: true } }))?.tierChosen ?? 0
-  return quoteParent(seats, await discountedChildren(userId), chosen)
+  const chosen = chosenTier ?? sub?.tierChosen ?? 0
+  const live = !!sub && sub.plan === 'parent' && sub.status !== 'canceled' && hasAccess(sub)
+  return quoteParent(seats, live ? sub.discountedSeats : await discountedChildren(userId), chosen)
 }
 
 // ── Checkout ─────────────────────────────────────────────────────────────────
@@ -43,7 +50,7 @@ export async function quoteFor(userId: string, plan: Plan, chosenTier?: number):
 export class BillingError extends Error {}
 
 export async function startCheckout(opts: { userId: string; plan: Plan; phone: string; origin: string; tier?: number }) {
-  if (opts.plan === 'teacher' && !TEACHERS_ENABLED) throw new BillingError('teachers_off')
+  if (isTeacherPlan(opts.plan) && !TEACHERS_ENABLED) throw new BillingError('teachers_off')
   const user = await db.user.findUnique({ where: { id: opts.userId }, include: { subscription: true } })
   if (!user) throw new BillingError('no_user')
   if (user.subscription && user.subscription.status !== 'canceled' && hasAccess(user.subscription)) {
@@ -58,8 +65,8 @@ export async function startCheckout(opts: { userId: string; plan: Plan; phone: s
     },
   })
 
-  const productName = q.plan === 'teacher'
-    ? 'Small Talk — מנוי מורה'
+  const productName = q.plan === 'teacher' ? 'Small Talk — מנוי מורה'
+    : q.plan === 'teacher_seats' ? `Small Talk — מנוי מורה לתלמידים (${q.tier})`
     : `Small Talk — מנוי משפחתי (${q.tier}${q.discountedSeats ? ', הנחת כיתה' : ''})`
 
   return createPaymentLink({
@@ -196,7 +203,7 @@ export async function handleFirstPayment(payload: unknown): Promise<string> {
     data: { userId: checkout.userId, subscriptionId: sub.id, kind: 'first_payment', amount: n.amount, providerTxnId: n.txnId, raw: payload as Json },
   })
 
-  if (checkout.plan === 'teacher') await ensureClassroom(checkout.userId)
+  if (isTeacherPlan(checkout.plan)) await ensureClassroom(checkout.userId)
 
   // The link charged the discounted first month — from now on Grow must charge the full price.
   if (checkout.firstAmount !== checkout.monthlyAmount && !(await growSetAmount(sub, checkout.monthlyAmount))) {
@@ -286,8 +293,8 @@ export async function handleRecurring(payload: unknown): Promise<string> {
   await db.subscription.update({ where: { id: sub.id }, data: update })
 
   // The owner changed the amount in Grow → close the matching task and record the new seats.
-  if (sub.plan === 'parent' && n.amount !== null) {
-    const q = await quoteFor(sub.userId, 'parent')
+  if ((sub.plan === 'parent' || sub.plan === 'teacher_seats') && n.amount !== null) {
+    const q = await quoteFor(sub.userId, sub.plan)
     if (amountMatches(n.amount, q.monthlyAmount)) {
       await db.subscription.update({ where: { id: sub.id }, data: { seats: q.seats, discountedSeats: q.discountedSeats } })
       await db.billingTask.updateMany({ where: { subscriptionId: sub.id, kind: 'change_amount', status: 'open' }, data: { status: 'done', doneAt: new Date() } })
@@ -304,9 +311,9 @@ export async function handleRecurring(payload: unknown): Promise<string> {
  */
 export async function syncAmount(userId: string): Promise<void> {
   const sub = await db.subscription.findUnique({ where: { userId } })
-  if (!sub || sub.plan !== 'parent' || sub.status === 'canceled' || !hasAccess(sub)) return
+  if (!sub || (sub.plan !== 'parent' && sub.plan !== 'teacher_seats') || sub.status === 'canceled' || !hasAccess(sub)) return
 
-  const q = await quoteFor(userId, 'parent')
+  const q = await quoteFor(userId, sub.plan)
   const open = await db.billingTask.findFirst({ where: { subscriptionId: sub.id, kind: 'change_amount', status: 'open' } })
   if (amountMatches(sub.monthlyAmount, q.monthlyAmount)) {
     if (open) await db.billingTask.update({ where: { id: open.id }, data: { status: 'done', doneAt: new Date() } })
@@ -325,7 +332,7 @@ export async function syncAmount(userId: string): Promise<void> {
     return
   }
   const details = `${whoLine(sub)}: שנו את סכום הוראת הקבע ב-Grow מ-${ils(sub.monthlyAmount)} ל-${ils(q.monthlyAmount)} לחודש ` +
-    `(${q.tier}${q.discountedSeats ? ', עם הנחת כיתה' : ''}).`
+    `(${q.tier}${q.discountedSeats ? ', עם הנחת מורה' : ''}).`
   if (open) {
     await db.billingTask.update({ where: { id: open.id }, data: { details } })
   } else {
@@ -348,7 +355,7 @@ export async function cancelSubscription(userId: string): Promise<void> {
   await addTask({
     userId, subscriptionId: sub.id, kind: 'cancel',
     title: 'לבטל הוראת קבע ב-Grow',
-    details: `${whoLine(sub)} (${sub.plan === 'teacher' ? 'מורה' : 'הורה'}, ${ils(sub.monthlyAmount)} לחודש) ביקש/ה לבטל. ` +
+    details: `${whoLine(sub)} (${isTeacherPlan(sub.plan) ? 'מורה' : 'הורה'}, ${ils(sub.monthlyAmount)} לחודש) ביקש/ה לבטל. ` +
       `בטלו את הוראת הקבע ב-Grow לפני ${sub.currentPeriodEnd.toLocaleDateString('he-IL')}. הגישה נשארת עד התאריך הזה.`,
   })
 }
@@ -411,17 +418,20 @@ export async function canUseClass(userId: string): Promise<boolean> {
 /** For the recurring webhook route: Grow's webhook key, wherever it sits in the payload. */
 export const payloadWebhookKey = (p: unknown) => str(field(p, ['webhookKey', 'webhook_key']))
 
-/** The parent picks another family tier while subscribed (≥ what their children need). */
+/** The parent picks another family tier (≥ what their children need), or a teacher another student package. */
 export async function changeTier(userId: string, tier: number): Promise<boolean> {
   const sub = await db.subscription.findUnique({ where: { userId } })
-  if (!sub || sub.plan !== 'parent' || sub.status === 'canceled' || !hasAccess(sub)) return false
-  const seats = await db.childProfile.count({ where: { userId } })
+  if (!sub || (sub.plan !== 'parent' && sub.plan !== 'teacher_seats') || sub.status === 'canceled' || !hasAccess(sub)) return false
   const t = Math.max(0, Math.min(2, Math.round(tier)))
+  if (sub.plan === 'teacher_seats') {
+    const n = await db.classMember.count({ where: { classroom: { teacherId: userId } } })
+    if (n > TEACHER_SEAT_TIERS[t].upTo) return false // more students than the smaller package holds
+    await db.subscription.update({ where: { id: sub.id }, data: { tierChosen: t, seats: TEACHER_SEAT_TIERS[t].upTo } })
+    await syncAmount(userId)
+    return true
+  }
+  const seats = await db.childProfile.count({ where: { userId } })
   await db.subscription.update({ where: { id: sub.id }, data: { tierChosen: t } })
   await syncAmount(userId) // new amount → Grow (task for the owner without the API)
-  return effectiveTierIndexOf(seats, t) === t
-}
-
-function effectiveTierIndexOf(seats: number, chosen: number) {
-  return quoteParent(seats, 0, chosen).tierIndex
+  return quoteParent(seats, 0, t).tierIndex === t
 }
