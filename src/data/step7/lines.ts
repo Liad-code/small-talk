@@ -14,6 +14,7 @@ export function bundleLines({ scene, story }: SceneBundle): { speaker: Speaker; 
     for (const o of s.options) {
       out.push({ speaker: 'kid', text: o.say })
       if (o.reaction) out.push({ speaker: char, text: o.reaction })
+      if (o.reply) out.push({ speaker: char, text: o.reply })
     }
     if (s.multi) {
       for (const o of s.multi.options) out.push({ speaker: 'kid', text: o.say })

@@ -16,11 +16,16 @@ const ASK_EXTRA = 'Anything else?'
 const ASK_DAIRY = 'Which milk products?'
 const ASK_LIST = 'Anything else on the list?'
 const ASK_SWEETS = 'Which sweets?'
+const ASK_VEG_NEED = 'Which vegetables do you need?'
+const ASK_FRUITS_NEED = 'Which fruits do you need?'
+const ASK_DAIRY_NEED = 'Which milk products do you need?'
+const ASK_SWEETS_NEED = 'Which sweets do you need?'
 const ASK_BAG = 'Do you need a bag?'
+const ASK_BAGS = 'How many bags would you like?'
 const ASK_PAY = "That's twenty shekels, please."
 const ASK_BYE = 'Thank you! Have a nice day!'
 
-const SAY_GREET = "Yes, please. I'm shopping for my mum."
+const SAY_GREET = 'Yes, I am shopping for my family.'
 const SAY_VEG = 'Vegetables, please.'
 const SAY_FRUITS = 'Fruits, please.'
 const SAY_DAIRY = 'Milk products, please.'
@@ -48,6 +53,10 @@ const VEG = items([
   ['Peppers', 'פלפלים', '🫑'],
   ['Broccoli', 'ברוקולי', '🥦'],
   ['Corn', 'תירס', '🌽'],
+  ['Lemons', 'לימונים', '🍋'],
+  ['Mushrooms', 'פטריות', '🍄'],
+  ['Sweet potatoes', 'בטטות', '🍠'],
+  ['Lettuce', 'חסה', '🥬'],
 ])
 const FRUITS = items([
   ['Apples', 'תפוחים', '🍎'],
@@ -56,6 +65,10 @@ const FRUITS = items([
   ['Grapes', 'ענבים', '🍇'],
   ['Strawberries', 'תותים', '🍓'],
   ['Watermelon', 'אבטיח', '🍉'],
+  ['Melon', 'מלון', '🍈'],
+  ['Mangoes', 'מנגו', '🥭'],
+  ['Cherries', 'דובדבנים', '🍒'],
+  ['Pears', 'אגסים', '🍐'],
 ])
 const DAIRY = items([
   ['Milk', 'חלב', '🥛'],
@@ -172,7 +185,7 @@ const SCENE: Scene = {
     {
       id: 'greet',
       ask: ASK_GREET,
-      hintHe: 'אמרו למר בראון שאתם קונים בשביל אמא. I\'m shopping for… = אני קונה בשביל…',
+      hintHe: 'אמרו למר בראון שאתם קונים בשביל המשפחה. I am shopping for my family = אני קונה בשביל המשפחה שלי',
       swapHintHe: 'אתם מר בראון! ברכו את הלקוח ושאלו אם אפשר לעזור.',
       options: [
         { say: SAY_GREET, correct: true },
@@ -182,76 +195,40 @@ const SCENE: Scene = {
       swapSilly: { say: 'Can I help you fly?', reaction: "Fly? I'm not a bird!" },
     },
     {
-      id: 'need',
-      ask: ASK_ITEM,
-      hintHe: 'מה כתוב ראשון ברשימה של אמא? vegetables = ירקות',
-      swapHintHe: 'שאלו את הלקוח מה הוא צריך.',
-      options: [{ say: SAY_VEG, correct: true }],
-      distractorWord: 'rocket',
-      swapSilly: { say: 'Do you need a pet tiger?', reaction: 'A tiger? No! I need food!' },
-    },
-    {
       id: 'veg',
-      ask: ASK_VEG,
-      hintHe: 'בחרו ירקות: carrots = גזר, tomatoes = עגבניות, cucumbers = מלפפונים, potatoes = תפוחי אדמה…',
-      swapHintHe: 'שאלו את הלקוח אילו ירקות הוא רוצה.',
+      ask: ASK_VEG_NEED,
+      hintHe: 'בחרו ירקות: carrots = גזר, tomatoes = עגבניות, lemons = לימונים, mushrooms = פטריות, lettuce = חסה…',
+      swapHintHe: 'שאלו את הלקוח אילו ירקות הוא צריך.',
       options: [],
       multi: { slot: 'veg', promptHe: PICK_HE, closer: 'please.', options: VEG },
       distractorWord: 'rocket',
       swapSilly: { say: 'Do you want a blue carrot?', reaction: 'A blue carrot? Carrots are orange!' },
     },
     {
-      id: 'what-else',
-      ask: ASK_WHAT_ELSE,
-      hintHe: 'מה הלאה ברשימה? fruits = פירות',
-      swapHintHe: 'שאלו את הלקוח מה עוד הוא צריך.',
-      options: [{ say: SAY_FRUITS, correct: true }],
-      distractorWord: 'cloud',
-      swapSilly: { say: 'Do you want a bath too?', reaction: 'A bath? In a supermarket? No!' },
-    },
-    {
       id: 'fruits',
-      ask: ASK_FRUITS,
-      hintHe: 'בחרו פירות: apples = תפוחים, bananas = בננות, oranges = תפוזים, grapes = ענבים…',
-      swapHintHe: 'שאלו את הלקוח אילו פירות הוא רוצה.',
+      ask: ASK_FRUITS_NEED,
+      hintHe: 'בחרו פירות: apples = תפוחים, bananas = בננות, melon = מלון, cherries = דובדבנים, pears = אגסים…',
+      swapHintHe: 'שאלו את הלקוח אילו פירות הוא צריך.',
       options: [],
       multi: { slot: 'fruit', promptHe: PICK_HE, closer: 'please.', options: FRUITS },
       distractorWord: 'rocket',
       swapSilly: { say: 'Do you want a square apple?', reaction: 'A square apple? Ha ha! No!' },
     },
     {
-      id: 'anything',
-      ask: ASK_EXTRA,
-      hintHe: 'עוד משהו? milk products = מוצרי חלב',
-      swapHintHe: 'שאלו את הלקוח אם הוא צריך עוד משהו.',
-      options: [{ say: SAY_DAIRY, correct: true }],
-      distractorWord: 'cloud',
-      swapSilly: { say: 'Do you need one hundred?', reaction: 'One hundred? My bag is too small!' },
-    },
-    {
       id: 'dairy',
-      ask: ASK_DAIRY,
+      ask: ASK_DAIRY_NEED,
       hintHe: 'בחרו מוצרי חלב: milk = חלב, cheese = גבינה, yogurt = יוגורט, butter = חמאה, eggs = ביצים',
-      swapHintHe: 'שאלו את הלקוח אילו מוצרי חלב הוא רוצה.',
+      swapHintHe: 'שאלו את הלקוח אילו מוצרי חלב הוא צריך.',
       options: [],
       multi: { slot: 'dairy', promptHe: PICK_HE, closer: 'please.', options: DAIRY },
       distractorWord: 'rocket',
       swapSilly: { say: 'Do you want hot ice?', reaction: 'Hot ice? There is no hot ice!' },
     },
     {
-      id: 'list',
-      ask: ASK_LIST,
-      hintHe: 'מה כתוב בסוף הרשימה? sweets = ממתקים',
-      swapHintHe: 'שאלו את הלקוח אם יש עוד משהו ברשימה.',
-      options: [{ say: SAY_SWEETS, correct: true }],
-      distractorWord: 'cloud',
-      swapSilly: { say: 'Is a dragon on the list?', reaction: 'A dragon? No! Sweets!' },
-    },
-    {
       id: 'sweets',
-      ask: ASK_SWEETS,
+      ask: ASK_SWEETS_NEED,
       hintHe: 'בחרו ממתקים: chocolate = שוקולד, candies = סוכריות, lollipops = סוכריות על מקל, cookies = עוגיות…',
-      swapHintHe: 'שאלו את הלקוח אילו ממתקים הוא רוצה.',
+      swapHintHe: 'שאלו את הלקוח אילו ממתקים הוא צריך.',
       options: [],
       multi: { slot: 'sweets', promptHe: PICK_HE, closer: 'please.', options: SWEETS },
       distractorWord: 'rocket',
@@ -262,13 +239,27 @@ const SCENE: Scene = {
       ask: ASK_BAG,
       hintHe: 'צריכים שקית? bag = שקית. Yes, please = כן, בבקשה. No, thank you = לא, תודה',
       swapHintHe: 'שאלו את הלקוח אם הוא צריך שקית.',
+      // "yes" asks how many bags; "no" goes on to paying (owner, 2026-12-21)
       options: [
-        { say: SAY_YES, correct: true, icon: '🛍️', label: 'a bag' },
-        { say: SAY_NO, correct: true, icon: '🚫', label: 'no bag' },
+        { say: SAY_YES, correct: true, icon: '🛍️', label: 'a bag', next: 'bags' },
+        { say: SAY_NO, correct: true, icon: '🚫', label: 'no bag', next: 'pay' },
         { say: SILLY_BAG.say, correct: false, reaction: SILLY_BAG.reaction },
       ],
       distractorWord: 'sleeping',
       swapSilly: { say: 'Do you need a bag for your head?', reaction: 'For my head? Ha ha! No!' },
+    },
+    {
+      id: 'bags',
+      ask: ASK_BAGS,
+      hintHe: 'כמה שקיות? one = אחת, two = שתיים, three = שלוש',
+      swapHintHe: 'שאלו את הלקוח כמה שקיות הוא רוצה.',
+      options: [
+        { say: 'One bag, please.', correct: true, pick: { slot: 'bags', value: '1' }, icon: '1️⃣', label: 'one' },
+        { say: 'Two bags, please.', correct: true, pick: { slot: 'bags', value: '2' }, icon: '2️⃣', label: 'two' },
+        { say: 'Three bags, please.', correct: true, pick: { slot: 'bags', value: '3' }, icon: '3️⃣', label: 'three' },
+      ],
+      distractorWord: 'sleeping',
+      swapSilly: { say: 'Do you want one hundred bags?', reaction: 'One hundred? No! Just a few, please.' },
     },
     {
       id: 'pay',
@@ -309,19 +300,16 @@ const SCENE: Scene = {
   },
   phrases: [
     { speaker: 'mrbrown', en: ASK_GREET, he: he.greet },
-    { speaker: 'kid', en: SAY_GREET, he: 'כן, בבקשה. אני קונה בשביל אמא שלי.' },
-    { speaker: 'mrbrown', en: ASK_ITEM, he: he.item },
-    { speaker: 'kid', en: SAY_VEG, he: 'ירקות, בבקשה.' },
-    { speaker: 'mrbrown', en: ASK_VEG, he: he.veg },
-    { speaker: 'kid', en: 'Carrots, tomatoes and corn, please.', he: 'גזר, עגבניות ותירס, בבקשה.' },
-    { speaker: 'mrbrown', en: ASK_WHAT_ELSE, he: he.whatElse },
-    { speaker: 'kid', en: SAY_FRUITS, he: 'פירות, בבקשה.' },
-    { speaker: 'mrbrown', en: ASK_EXTRA, he: he.extra },
-    { speaker: 'kid', en: SAY_DAIRY, he: 'מוצרי חלב, בבקשה.' },
-    { speaker: 'mrbrown', en: ASK_LIST, he: he.list },
-    { speaker: 'kid', en: SAY_SWEETS, he: 'ממתקים, בבקשה.' },
+    { speaker: 'kid', en: SAY_GREET, he: 'כן, אני קונה בשביל המשפחה שלי.' },
+    { speaker: 'mrbrown', en: ASK_VEG_NEED, he: 'אילו ירקות אתם צריכים?' },
+    { speaker: 'kid', en: 'Carrots, tomatoes and lettuce, please.', he: 'גזר, עגבניות וחסה, בבקשה.' },
+    { speaker: 'mrbrown', en: ASK_FRUITS_NEED, he: 'אילו פירות אתם צריכים?' },
+    { speaker: 'mrbrown', en: ASK_DAIRY_NEED, he: 'אילו מוצרי חלב אתם צריכים?' },
+    { speaker: 'mrbrown', en: ASK_SWEETS_NEED, he: 'אילו ממתקים אתם צריכים?' },
     { speaker: 'mrbrown', en: ASK_BAG, he: he.bag },
     { speaker: 'kid', en: SAY_YES, he: 'כן, בבקשה.' },
+    { speaker: 'mrbrown', en: ASK_BAGS, he: 'כמה שקיות תרצו?' },
+    { speaker: 'kid', en: 'Two bags, please.', he: 'שתי שקיות, בבקשה.' },
     { speaker: 'mrbrown', en: ASK_PAY, he: he.pay },
     { speaker: 'kid', en: SAY_PAY, he: 'הנה הכסף.' },
     { speaker: 'mrbrown', en: ASK_BYE, he: he.bye },

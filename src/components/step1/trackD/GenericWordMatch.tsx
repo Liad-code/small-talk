@@ -23,9 +23,12 @@ interface Props {
   limit?: number
   /** Custom visual for choice tiles (e.g. prepositions cat-box art) — defaults to the item emoji */
   renderVisual?: (item: TrackDItem) => React.ReactNode
+  /** Replaces the default instruction line (e.g. prepositions: 'היכן החתול? …') */
+  instruction?: string
 }
 
-function WordMatchRound({ items, limit, renderVisual, roundIdx, totalRounds, onNext, onDone }: {
+function WordMatchRound({ items, limit, renderVisual, instruction, roundIdx, totalRounds, onNext, onDone }: {
+  instruction?: string
   items: TrackDItem[]
   limit: number
   renderVisual?: (item: TrackDItem) => React.ReactNode
@@ -73,7 +76,7 @@ function WordMatchRound({ items, limit, renderVisual, roundIdx, totalRounds, onN
   return (
     <div className="max-w-sm mx-auto pb-16">
       <div className="flex justify-between items-center mb-1" dir="rtl">
-        <p className="text-white font-bold text-sm">מצא את התמונה הנכונה לכל מילה</p>
+        <p className="text-white font-bold text-sm">{instruction ?? 'מצא את התמונה הנכונה לכל מילה'}</p>
         <span className="text-xs font-bold text-white/80">סבב {roundIdx + 1}/{totalRounds}</span>
       </div>
 
@@ -137,7 +140,7 @@ function WordMatchRound({ items, limit, renderVisual, roundIdx, totalRounds, onN
   )
 }
 
-export function GenericWordMatch({ items, onComplete, limit = 6, renderVisual }: Props) {
+export function GenericWordMatch({ items, onComplete, limit = 6, renderVisual, instruction }: Props) {
   const totalRounds = 3
   const [round, setRound] = useState(0)
 
@@ -147,6 +150,7 @@ export function GenericWordMatch({ items, onComplete, limit = 6, renderVisual }:
       items={items}
       limit={limit}
       renderVisual={renderVisual}
+      instruction={instruction}
       roundIdx={round}
       totalRounds={totalRounds}
       onNext={() => setRound(r => r + 1)}

@@ -21,11 +21,12 @@ const SAY_LIVE = 'No, I live here.'
 const SAY_8 = "I'm eight."
 const SAY_9 = "I'm nine."
 const SAY_10 = "I'm ten."
+/** Ages, colours and pets are tiles with the word only — the child reads it alone (owner, 2026-12-21). */
+const AGES: [string, string][] = [['6', 'six'], ['7', 'seven'], ['8', 'eight'], ['9', 'nine'], ['10', 'ten'], ['11', 'eleven']]
+const COLOURS: [string, string][] = [['red', '🔴'], ['blue', '🔵'], ['yellow', '🟡'], ['turquoise', '🩵'], ['green', '🟢'], ['black', '⚫'], ['white', '⚪'], ['purple', '🟣'], ['pink', '🩷'], ['orange', '🟠']]
+const PETS: [string, string][] = [['dog', '🐶'], ['cat', '🐱'], ['hamster', '🐹'], ['snake', '🐍'], ['turtle', '🐢'], ['rabbit', '🐰'], ['parrot', '🦜']]
 const SAY_DOG = 'Yes, I have a dog.'
 const SAY_CAT = 'Yes, I have a cat.'
-const SAY_HAMSTER = 'Yes, I have a hamster.'
-const SAY_TURTLE = 'Yes, I have a turtle.'
-const SAY_RABBIT = 'Yes, I have a rabbit.'
 const SAY_NOPET = "No, I don't have a pet."
 const SAY_FOOTBALL = 'I like to play football.'
 const SAY_BASKETBALL = 'I like to play basketball.'
@@ -143,12 +144,11 @@ const SCENE: Scene = {
     {
       id: 'age',
       ask: ASK_AGE,
-      hintHe: 'כמה אתם? eight = שמונה, nine = תשע, ten = עשר',
+      hintHe: 'כמה אתם? קראו את המילים: six = שש, seven = שבע, eight = שמונה, nine = תשע, ten = עשר, eleven = אחת־עשרה',
       swapHintHe: 'שאלו את הילד החדש בן כמה הוא.',
+      grid: true,
       options: [
-        { say: SAY_8, correct: true, pick: { slot: 'age', value: '8' }, icon: '8️⃣', label: 'eight' },
-        { say: SAY_9, correct: true, pick: { slot: 'age', value: '9' }, icon: '9️⃣', label: 'nine' },
-        { say: SAY_10, correct: true, pick: { slot: 'age', value: '10' }, icon: '🔟', label: 'ten' },
+        ...AGES.map(([n, w]) => ({ say: `I'm ${w}.`, correct: true, pick: { slot: 'age', value: n }, label: w })),
         { say: SILLY_AGE.say, correct: false, reaction: SILLY_AGE.reaction },
       ],
       distractorWord: 'hundred',
@@ -157,14 +157,11 @@ const SCENE: Scene = {
     {
       id: 'colour',
       ask: ASK_COLOUR,
-      hintHe: 'מה הצבע האהוב עליכם? red = אדום, blue = כחול, green = ירוק, yellow = צהוב',
+      hintHe: 'מה הצבע האהוב עליכם? קראו את המילים ובחרו: red = אדום, blue = כחול, yellow = צהוב, green = ירוק, purple = סגול…',
       swapHintHe: 'שאלו את הילד מה הצבע האהוב עליו.',
-      showCorrect: 3,
+      grid: true,
       options: [
-        { say: 'My favourite colour is red.', correct: true, pick: { slot: 'colour', value: 'red' }, icon: '🔴', label: 'red' },
-        { say: 'My favourite colour is blue.', correct: true, pick: { slot: 'colour', value: 'blue' }, icon: '🔵', label: 'blue' },
-        { say: 'My favourite colour is green.', correct: true, pick: { slot: 'colour', value: 'green' }, icon: '🟢', label: 'green' },
-        { say: 'My favourite colour is yellow.', correct: true, pick: { slot: 'colour', value: 'yellow' }, icon: '🟡', label: 'yellow' },
+        ...COLOURS.map(([c]) => ({ say: `My favourite colour is ${c}.`, correct: true, pick: { slot: 'colour', value: c }, label: c })),
         { say: 'My favourite colour is pizza.', correct: false, reaction: 'Pizza is not a colour! Try again.' },
       ],
       distractorWord: 'pizza',
@@ -173,15 +170,12 @@ const SCENE: Scene = {
     {
       id: 'pet',
       ask: ASK_PET,
-      hintHe: 'יש לכם חיית מחמד? dog = כלב, cat = חתול, hamster = אוגר, turtle = צב, rabbit = ארנב, No = לא',
+      hintHe: 'יש לכם חיית מחמד? קראו ובחרו: dog = כלב, cat = חתול, hamster = אוגר, snake = נחש, turtle = צב, rabbit = ארנב, parrot = תוכי',
       swapHintHe: 'שאלו את הילד אם יש לו חיית מחמד.',
+      grid: true,
       options: [
-        { say: SAY_DOG, correct: true, pick: { slot: 'pet', value: 'dog' }, icon: '🐶', label: 'a dog' },
-        { say: SAY_CAT, correct: true, pick: { slot: 'pet', value: 'cat' }, icon: '🐱', label: 'a cat' },
-        { say: SAY_HAMSTER, correct: true, pick: { slot: 'pet', value: 'hamster' }, icon: '🐹', label: 'a hamster' },
-        { say: SAY_TURTLE, correct: true, pick: { slot: 'pet', value: 'turtle' }, icon: '🐢', label: 'a turtle' },
-        { say: SAY_RABBIT, correct: true, pick: { slot: 'pet', value: 'rabbit' }, icon: '🐰', label: 'a rabbit' },
-        { say: SAY_NOPET, correct: true, pick: { slot: 'pet', value: 'none' }, icon: '🚫', label: 'no pet' },
+        { say: SAY_NOPET, correct: true, pick: { slot: 'pet', value: 'none' }, label: 'no pet' },
+        ...PETS.map(([p]) => ({ say: `Yes, I have a ${p}.`, correct: true, pick: { slot: 'pet', value: p }, label: p })),
         { say: SILLY_PET.say, correct: false, reaction: SILLY_PET.reaction },
       ],
       distractorWord: 'dragon',
@@ -232,10 +226,11 @@ const SCENE: Scene = {
       ask: ASK_NOW,
       hintHe: "מה עושים עכשיו? Let's eat ice cream = בוא נאכל גלידה, go home = ללכת הביתה, play again = לשחק שוב",
       swapHintHe: 'שאלו את הילד החדש מה הוא רוצה לעשות עכשיו.',
+      // Sam's answer depends on the choice (owner, 2026-12-21)
       options: [
-        { say: SAY_ICECREAM, correct: true, icon: '🍦', label: 'ice cream' },
-        { say: SAY_HOME, correct: true, icon: '🏠', label: 'go home' },
-        { say: SAY_PLAY_AGAIN, correct: true, icon: '🔁', label: 'play again' },
+        { say: SAY_HOME, correct: true, icon: '🏠', label: 'go home', reply: 'OK, see you tomorrow!', next: 'end' },
+        { say: SAY_ICECREAM, correct: true, icon: '🍦', label: 'ice cream', reply: "Good idea! Let's go!" },
+        { say: SAY_PLAY_AGAIN, correct: true, icon: '🔁', label: 'play again', reply: 'OK, another game!' },
       ],
       distractorWord: 'sleep',
       swapSilly: { say: 'Do you want to do homework now?', reaction: 'Homework? No! I want to have fun!' },
@@ -256,25 +251,9 @@ const SCENE: Scene = {
   ],
   makeAfterStep: 'game',
   makeSlots: [
-    { slot: 'age', titleHe: 'בן/בת כמה?', choices: [
-      { value: '8', icon: '8️⃣', label: 'eight' },
-      { value: '9', icon: '9️⃣', label: 'nine' },
-      { value: '10', icon: '🔟', label: 'ten' },
-    ] },
-    { slot: 'colour', titleHe: 'איזה צבע אהוב?', choices: [
-      { value: 'red', icon: '🔴', label: 'red' },
-      { value: 'blue', icon: '🔵', label: 'blue' },
-      { value: 'green', icon: '🟢', label: 'green' },
-      { value: 'yellow', icon: '🟡', label: 'yellow' },
-    ] },
-    { slot: 'pet', titleHe: 'איזו חיית מחמד?', choices: [
-      { value: 'dog', icon: '🐶', label: 'a dog' },
-      { value: 'cat', icon: '🐱', label: 'a cat' },
-      { value: 'hamster', icon: '🐹', label: 'a hamster' },
-      { value: 'turtle', icon: '🐢', label: 'a turtle' },
-      { value: 'rabbit', icon: '🐰', label: 'a rabbit' },
-      { value: 'none', icon: '🚫', label: 'no pet' },
-    ] },
+    { slot: 'age', titleHe: 'בן/בת כמה?', choices: AGES.map(([n, w]) => ({ value: n, icon: '🎂', label: w })) },
+    { slot: 'colour', titleHe: 'איזה צבע אהוב?', choices: COLOURS.map(([c, icon]) => ({ value: c, icon, label: c })) },
+    { slot: 'pet', titleHe: 'איזו חיית מחמד?', choices: [...PETS.map(([p, icon]) => ({ value: p, icon, label: `a ${p}` })), { value: 'none', icon: '🚫', label: 'no pet' }] },
     { slot: 'game', titleHe: 'מה אוהב/ת לשחק?', choices: [
       { value: 'football', icon: '⚽', label: 'football' },
       { value: 'basketball', icon: '🏀', label: 'basketball' },
@@ -305,6 +284,7 @@ const SCENE: Scene = {
     { speaker: 'kid', en: SAY_GREAT, he: 'זה היה משחק מעולה!' },
     { speaker: 'sam', en: ASK_NOW, he: he.now },
     { speaker: 'kid', en: SAY_ICECREAM, he: 'בוא נאכל גלידה!' },
+    { speaker: 'sam', en: "Good idea! Let's go!", he: 'רעיון טוב! בוא נלך!' },
     { speaker: 'sam', en: ASK_BYE, he: he.bye },
     { speaker: 'kid', en: SAY_NICE, he: 'איזה כיף שהכרנו!' },
     { speaker: 'kid', en: SAY_BYE, he: 'נתראה מחר! ביי, סאם!' },

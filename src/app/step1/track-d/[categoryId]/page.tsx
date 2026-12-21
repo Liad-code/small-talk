@@ -382,7 +382,7 @@ export default function CategoryPage({ params }: { params: { categoryId: string 
         {tab === 'flashcards' && (
           <div>
             <p className="text-center text-white font-bold text-base mb-4" dir="rtl">
-              לחץ על כל תמונה כדי לשמוע! ({tapped.size}/{allItems.length})
+              {isPrepositions ? 'לחץ על כל תמונה כדי לשמוע היכן נמצא החתול!' : 'לחץ על כל תמונה כדי לשמוע!'} ({tapped.size}/{allItems.length})
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {allItems.map(item => {
@@ -478,7 +478,7 @@ export default function CategoryPage({ params }: { params: { categoryId: string 
                   >
                     🔊
                   </button>
-                  <p className="text-sm text-white font-bold mt-2" dir="rtl">לחץ לשמוע — בחר התמונה הנכונה</p>
+                  <p className="text-sm text-white font-bold mt-2" dir="rtl">{isPrepositions ? 'לחץ כדי לשמוע היכן נמצא החתול – בחר את התמונה הנכונה' : 'לחץ לשמוע — בחר התמונה הנכונה'}</p>
                 </div>
 
                 {/* Options */}
@@ -577,13 +577,13 @@ export default function CategoryPage({ params }: { params: { categoryId: string 
           <OppositeMatch key={extraKey} onComplete={handleExtraComplete} />
         )}
         {tab === 'g-match' && cat && (
-          <GenericMatch key={extraKey} items={cat.items} limit={categoryId === 'numbers' ? cat.items.length : 6} renderVisual={exerciseVisual} onComplete={handleExtraComplete} />
+          <GenericMatch key={extraKey} items={cat.items} limit={categoryId === 'numbers' ? cat.items.length : 6} renderVisual={exerciseVisual} onComplete={handleExtraComplete} instruction={isPrepositions ? 'היכן החתול? לחץ על המילה ואז על התמונה המתאימה – או להפך' : undefined} />
         )}
         {tab === 'g-ispy' && cat && (
           <GenericISpy key={extraKey} items={cat.items} wordOnly={categoryId === 'colors'} instruction={ISPY_INSTRUCTIONS[categoryId]} onComplete={handleExtraComplete} />
         )}
         {tab === 'g-wordmatch' && cat && (
-          <GenericWordMatch key={extraKey} items={cat.items} limit={categoryId === 'numbers' ? cat.items.length : 6} renderVisual={exerciseVisual} onComplete={handleExtraComplete} />
+          <GenericWordMatch key={extraKey} items={cat.items} limit={categoryId === 'numbers' ? cat.items.length : 6} renderVisual={exerciseVisual} onComplete={handleExtraComplete} instruction={isPrepositions ? 'היכן החתול? מצא את התמונה הנכונה לכל מילה' : undefined} />
         )}
       </div>
 

@@ -179,17 +179,17 @@ function PracticeRound({ cycleIdx, rounds, onMore, onAgain, onDone }: { cycleIdx
       {/* Reference table */}
       <div className="mt-6 border-t-2 border-dashed border-gray-200 pt-4">
         <p className="font-bold text-gray-500 text-base mb-2 text-center" dir="rtl">📖 עזרה — משמעות המילים</p>
-        <table className="w-full text-sm border-collapse">
+        <table className="w-full text-sm border-collapse border-t-2 border-gray-900">
           <tbody>
             {Array.from({ length: Math.ceil(words.length / 2) }, (_, i) => {
               const w1 = words[i * 2]
               const w2 = words[i * 2 + 1]
               return (
-                <tr key={i} className="border-b border-gray-200">
+                <tr key={i} className="border-b-2 border-gray-900">
                   <td className="py-0.5 pr-2 font-bold text-gray-900 w-1/4">{w1.word.toLowerCase()}</td>
                   <td className="py-0.5 font-bold text-gray-600 text-right w-1/4 pr-3" dir="rtl">{w1.hebrew}</td>
                   {w2 && <>
-                    <td className="py-0.5 pr-2 font-bold text-gray-900 w-1/4 pl-3 border-l border-gray-200">{w2.word.toLowerCase()}</td>
+                    <td className="py-0.5 pr-2 font-bold text-gray-900 w-1/4 pl-3 border-l-2 border-gray-900">{w2.word.toLowerCase()}</td>
                     <td className="py-0.5 font-bold text-gray-600 text-right w-1/4" dir="rtl">{w2.hebrew}</td>
                   </>}
                 </tr>

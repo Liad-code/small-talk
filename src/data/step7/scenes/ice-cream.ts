@@ -11,6 +11,10 @@ const ASK_FLAVOUR = 'Yummy! Which flavours would you like? You can choose up to 
 const ASK_HOLDER = 'Would you like a cone or a cup?'
 const ASK_SCOOPS = 'How many scoops of each flavour?'
 const ASK_SPRINKLES = 'Would you like sprinkles on top?'
+const ASK_NAPKIN = 'Do you need a napkin?'
+const ASK_SPOON = 'Would you like a spoon?'
+const ASK_DRINK = 'Would you like something to drink?'
+const ASK_WHICH_DRINK = 'What would you like to drink?'
 const ASK_PAY = "Here you are! That's ten shekels, please."
 const ASK_BYE = 'Thank you! Enjoy your ice cream!'
 
@@ -41,6 +45,7 @@ const FLAVOURS = [
   { v: 'coffee', icon: '☕', he: 'קפה' },
   { v: 'salted caramel', icon: '🍮', he: 'קרמל מלוח' },
   { v: 'passion fruit', icon: '🌺', he: 'פסיפלורה' },
+  { v: 'mango', icon: '🥭', he: 'מנגו' },
 ]
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 /** The flavours as "pick several" items (Order / Build / role swap and the story). */
@@ -141,7 +146,7 @@ const SCENE: Scene = {
     {
       id: 'flavour',
       ask: ASK_FLAVOUR,
-      hintHe: 'בחרו עד 3 טעמים: chocolate = שוקולד, vanilla = וניל, strawberry = תות, pistachio = פיסטוק, coffee = קפה…',
+      hintHe: 'בחרו עד 3 טעמים: chocolate = שוקולד, vanilla = וניל, strawberry = תות, pistachio = פיסטוק, mango = מנגו…',
       swapHintHe: 'שאלו את הלקוח אילו טעמים הוא רוצה (עד 3).',
       options: [],
       multi: { slot: 'flavour', max: 3, promptHe: 'בחרו עד 3 טעמים', closer: 'please.', options: FLAVOUR_ITEMS },
@@ -186,6 +191,56 @@ const SCENE: Scene = {
       ],
       distractorWord: 'ketchup',
       swapSilly: { say: 'Do you want sand on top?', reaction: "Sand? No! I'm not at the beach!" },
+    },
+    {
+      id: 'napkin',
+      ask: ASK_NAPKIN,
+      hintHe: 'צריכים מפית? napkin = מפית. Yes, please = כן, בבקשה. No, thank you = לא, תודה',
+      swapHintHe: 'שאלו את הלקוח אם הוא צריך מפית.',
+      options: [
+        { say: SAY_YES, correct: true, pick: { slot: 'napkin', value: 'napkin' }, icon: '🧻', label: 'a napkin' },
+        { say: SAY_NO, correct: true, pick: { slot: 'napkin', value: 'none' }, icon: '🚫', label: 'no napkin' },
+      ],
+      distractorWord: 'shoe',
+      swapSilly: { say: 'Do you need a pillow?', reaction: 'A pillow? No! I want ice cream!' },
+    },
+    {
+      id: 'spoon',
+      ask: ASK_SPOON,
+      hintHe: 'רוצים כפית? spoon = כפית',
+      swapHintHe: 'שאלו את הלקוח אם הוא רוצה כפית.',
+      options: [
+        { say: SAY_YES, correct: true, pick: { slot: 'spoon', value: 'spoon' }, icon: '🥄', label: 'a spoon' },
+        { say: SAY_NO, correct: true, pick: { slot: 'spoon', value: 'none' }, icon: '🚫', label: 'no spoon' },
+      ],
+      distractorWord: 'fork',
+      swapSilly: { say: 'Would you like a shovel?', reaction: 'A shovel? Ha ha! A spoon, please!' },
+    },
+    {
+      id: 'drink',
+      ask: ASK_DRINK,
+      hintHe: 'רוצים משהו לשתות? to drink = לשתות',
+      swapHintHe: 'שאלו את הלקוח אם הוא רוצה לשתות.',
+      // "yes" asks which drink; "no" goes straight to paying (owner, 2026-12-21)
+      options: [
+        { say: SAY_YES, correct: true, icon: '🥤', label: 'a drink', next: 'which-drink' },
+        { say: SAY_NO, correct: true, icon: '🚫', label: 'no drink', next: 'pay' },
+      ],
+      distractorWord: 'soup',
+      swapSilly: { say: 'Would you like some sand to drink?', reaction: 'Sand? Yuck! No way!' },
+    },
+    {
+      id: 'which-drink',
+      ask: ASK_WHICH_DRINK,
+      hintHe: 'מה לשתות? water = מים, orange juice = מיץ תפוזים, cola = קולה',
+      swapHintHe: 'שאלו את הלקוח מה הוא רוצה לשתות.',
+      options: [
+        { say: 'Water, please.', correct: true, pick: { slot: 'drink', value: 'water' }, icon: '💧', label: 'water' },
+        { say: 'Orange juice, please.', correct: true, pick: { slot: 'drink', value: 'orange juice' }, icon: '🍊', label: 'orange juice' },
+        { say: 'Cola, please.', correct: true, pick: { slot: 'drink', value: 'cola' }, icon: '🥤', label: 'cola' },
+      ],
+      distractorWord: 'soup',
+      swapSilly: { say: 'Would you like hot soup?', reaction: 'Hot soup? No! Something cold, please!' },
     },
     {
       id: 'pay',
@@ -244,6 +299,12 @@ const SCENE: Scene = {
     { speaker: 'kid', en: SAY_ONE, he: 'כדור אחד מכל טעם, בבקשה.' },
     { speaker: 'lulu', en: ASK_SPRINKLES, he: he.sprinkles },
     { speaker: 'kid', en: SAY_YES, he: 'כן, בבקשה!' },
+    { speaker: 'lulu', en: ASK_NAPKIN, he: 'צריכים מפית?' },
+    { speaker: 'lulu', en: ASK_SPOON, he: 'תרצו כפית?' },
+    { speaker: 'kid', en: SAY_NO, he: 'לא, תודה.' },
+    { speaker: 'lulu', en: ASK_DRINK, he: 'תרצו משהו לשתות?' },
+    { speaker: 'lulu', en: ASK_WHICH_DRINK, he: 'מה תרצו לשתות?' },
+    { speaker: 'kid', en: 'Orange juice, please.', he: 'מיץ תפוזים, בבקשה.' },
     { speaker: 'lulu', en: ASK_PAY, he: he.pay },
     { speaker: 'kid', en: SAY_PAY, he: 'הנה הכסף.' },
     { speaker: 'lulu', en: ASK_BYE, he: he.bye },

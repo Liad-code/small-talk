@@ -1,8 +1,8 @@
 import type { SceneBundle, Scene, Story, StoryChoice, StoryLine } from '../types'
 
 /**
- * Scene — Penny's Pet Shop. The child chooses a pet (which animal, colour,
- * size, a name and a bed or a toy). Story: the puppies escape, Kiki the parrot
+ * Scene — Penny's Pet Shop. The child chooses a pet, the things it needs (only
+ * what fits that pet) and food. Story: the puppies escape, Kiki the parrot
  * repeats everything, and the day ends with a new best friend, a parrot that
  * follows you home, or feeding time with Penny.
  */
@@ -14,6 +14,25 @@ const ASK_SIZE: StoryLine = { text: 'Do you want a big one or a small one?', he:
 const ASK_FOOD: StoryLine = { text: 'What food does it need?', he: 'איזה אוכל הוא צריך?' }
 const ASK_NAME: StoryLine = { text: 'What is its name?', he: 'מה השם שלו?' }
 const ASK_EXTRA: StoryLine = { text: 'Do you want a bed or a toy for it?', he: 'אתם רוצים מיטה או צעצוע בשבילו?' }
+const ASK_STUFF: StoryLine = { text: 'What do you need for your pet?', he: 'מה אתם צריכים בשביל החיה שלכם?' }
+const ASK_PET_FOOD: StoryLine = { text: 'Do you need food for your pet?', he: 'אתם צריכים אוכל לחיה?' }
+/** The pets, chosen like ice-cream flavours, and the things each one needs (owner, 2026-12-21). */
+const SHOP_PETS: [string, string][] = [['dog', '🐶'], ['cat', '🐱'], ['hamster', '🐹'], ['snake', '🐍'], ['turtle', '🐢'], ['parrot', '🦜']]
+const STUFF_LIST: [say: string, he: string, icon: string, pets: string[]][] = [
+  ['A dog bed', 'מיטה לכלב', '🛏️', ['dog']],
+  ['Dog toys', 'צעצועים לכלב', '🦴', ['dog']],
+  ['Dog food bowls', 'קערות אוכל לכלב', '🥣', ['dog']],
+  ['A dog leash', 'רצועה לכלב', '🦮', ['dog']],
+  ['A cat bed', 'מיטה לחתול', '🛏️', ['cat']],
+  ['Cat toys', 'צעצועים לחתול', '🧶', ['cat']],
+  ['Cat litter', 'חול לחתולים', '🪣', ['cat']],
+  ['A hamster cage', 'כלוב לאוגר', '🏠', ['hamster']],
+  ['Hamster toys', 'צעצועים לאוגר', '🎡', ['hamster']],
+  ['A parrot cage', 'כלוב לתוכי', '🪺', ['parrot']],
+  ['An aquarium', 'אקווריום', '🫙', ['turtle', 'snake']],
+  ['Aquarium decorations', 'קישוטים לאקווריום', '🪸', ['turtle', 'snake']],
+]
+const STUFF = STUFF_LIST.map(([say, heText, icon, pets]) => ({ say, he: heText, icon, value: say.toLowerCase().replace(/^an? /, ''), when: { slot: 'pet', values: pets } }))
 const HERE_PET: StoryLine = { text: 'Here is your new pet! Take good care of it!', he: 'הנה חיית המחמד החדשה שלכם! תשמרו עליה יפה!' }
 
 const GOODBYE: StoryChoice = { say: 'Thank you! Goodbye!', he: 'תודה! להתראות!', icon: '👋' }
@@ -109,85 +128,39 @@ const SCENE: Scene = {
     {
       id: 'pet',
       ask: ASK_PET.text,
-      hintHe: 'בחרו חיה: a puppy = גור כלבים, a kitten = גור חתולים, a rabbit = ארנב, a fish = דג',
+      hintHe: 'בחרו חיה: dog = כלב, cat = חתול, hamster = אוגר, snake = נחש, turtle = צב, parrot = תוכי',
       swapHintHe: 'שאלו את הלקוח איזו חיה הוא רוצה.',
-      showCorrect: 3,
+      grid: true,
       options: [
-        { say: 'A puppy, please.', correct: true, pick: { slot: 'pet', value: 'puppy' }, icon: '🐶', label: 'puppy' },
-        { say: 'A kitten, please.', correct: true, pick: { slot: 'pet', value: 'kitten' }, icon: '🐱', label: 'kitten' },
-        { say: 'A rabbit, please.', correct: true, pick: { slot: 'pet', value: 'rabbit' }, icon: '🐰', label: 'rabbit' },
-        { say: 'A fish, please.', correct: true, pick: { slot: 'pet', value: 'fish' }, icon: '🐟', label: 'fish' },
+        ...SHOP_PETS.map(([p, icon]) => ({ say: `A ${p}, please.`, correct: true, pick: { slot: 'pet', value: p }, icon, label: p })),
         { say: 'An elephant, please.', correct: false, reaction: "An elephant? It's too big! Try again." },
       ],
       distractorWord: 'elephant',
       swapSilly: { say: 'Would you like a cow?', reaction: "A cow? Moo! No, thanks!" },
     },
     {
-      id: 'colour',
-      ask: ASK_COLOUR.text,
-      hintHe: 'בחרו צבע: brown = חום, black = שחור, white = לבן',
-      swapHintHe: 'שאלו את הלקוח איזה צבע הוא רוצה.',
-      options: [
-        { say: 'Brown, please.', correct: true, pick: { slot: 'colour', value: 'brown' }, icon: '🟤', label: 'brown' },
-        { say: 'Black, please.', correct: true, pick: { slot: 'colour', value: 'black' }, icon: '⚫', label: 'black' },
-        { say: 'White, please.', correct: true, pick: { slot: 'colour', value: 'white' }, icon: '⚪', label: 'white' },
-        { say: 'Purple, please.', correct: false, reaction: 'Purple? I have no purple pets! Try again.' },
-      ],
-      distractorWord: 'purple',
-      swapSilly: { say: 'Do you want a blue banana?', reaction: 'A banana? I want a pet!' },
-    },
-    {
-      id: 'size',
-      ask: ASK_SIZE.text,
-      hintHe: 'גדול או קטן? big = גדול, small = קטן',
-      swapHintHe: 'שאלו את הלקוח אם הוא רוצה חיה גדולה או קטנה.',
-      options: [
-        { say: 'A small one, please.', correct: true, pick: { slot: 'size', value: 'small' }, icon: '🤏', label: 'small' },
-        { say: 'A big one, please.', correct: true, pick: { slot: 'size', value: 'big' }, icon: '🙌', label: 'big' },
-        { say: 'As big as a house, please.', correct: false, reaction: 'As big as a house? Oh no! Try again.' },
-      ],
-      distractorWord: 'house',
-      swapSilly: { say: 'Do you want a dragon?', reaction: 'A dragon? No! A pet, please!' },
+      id: 'stuff',
+      ask: ASK_STUFF.text,
+      hintHe: 'מה החיה צריכה? bed = מיטה, toys = צעצועים, cage = כלוב, bowls = קערות, leash = רצועה, aquarium = אקווריום',
+      swapHintHe: 'שאלו את הלקוח מה הוא צריך בשביל החיה.',
+      options: [],
+      // only the things that fit the pet chosen before (owner, 2026-12-21)
+      multi: { slot: 'stuff', promptHe: 'בחרו מה החיה שלכם צריכה', closer: 'please.', options: STUFF },
+      distractorWord: 'bike',
+      swapSilly: { say: 'Do you want a hat for it?', reaction: 'A hat? Ha ha, no!' },
     },
     {
       id: 'food',
-      ask: ASK_FOOD.text,
-      hintHe: 'בקשו אוכל לחיה. pet food = אוכל לחיות מחמד',
-      swapHintHe: 'שאלו את הלקוח איזה אוכל החיה צריכה.',
+      ask: ASK_PET_FOOD.text,
+      hintHe: 'צריכים אוכל לחיה? food = אוכל. Yes, please = כן, בבקשה. No, thank you = לא, תודה',
+      swapHintHe: 'שאלו את הלקוח אם הוא צריך אוכל לחיה.',
       options: [
-        { say: 'Pet food, please.', correct: true },
+        { say: 'Yes, please.', correct: true, pick: { slot: 'food', value: 'food' }, icon: '🥫', label: 'pet food' },
+        { say: 'No, thank you.', correct: true, pick: { slot: 'food', value: 'none' }, icon: '🚫', label: 'no food' },
         { say: 'Pizza, please.', correct: false, reaction: 'Pizza for a pet? No, no! Try again.' },
       ],
       distractorWord: 'pizza',
       swapSilly: { say: 'Does it eat socks?', reaction: 'Socks? Yuck! No way!' },
-    },
-    {
-      id: 'name',
-      ask: ASK_NAME.text,
-      hintHe: 'תנו שם לחיה! Its name is… = השם שלו הוא…',
-      swapHintHe: 'שאלו את הלקוח איך קוראים לחיה החדשה.',
-      options: [
-        { say: 'Its name is Coco.', correct: true, icon: '🥥', label: 'Coco' },
-        { say: 'Its name is Max.', correct: true, icon: '⭐', label: 'Max' },
-        { say: 'Its name is Bubbles.', correct: true, icon: '🫧', label: 'Bubbles' },
-        { say: 'Its name is Table.', correct: false, reaction: "Table? That's a funny name! Try again." },
-      ],
-      distractorWord: 'table',
-      swapSilly: { say: 'Can I call it Banana?', reaction: "Banana? No! That's my lunch!" },
-    },
-    {
-      id: 'extra',
-      ask: ASK_EXTRA.text,
-      hintHe: 'a bed = מיטה, a toy = צעצוע, No, thank you = לא, תודה',
-      swapHintHe: 'שאלו את הלקוח אם הוא רוצה מיטה או צעצוע לחיה.',
-      options: [
-        { say: 'A bed, please.', correct: true, pick: { slot: 'extra', value: 'bed' }, icon: '🛏️', label: 'a bed' },
-        { say: 'A toy, please.', correct: true, pick: { slot: 'extra', value: 'toy' }, icon: '🧸', label: 'a toy' },
-        { say: 'No, thank you.', correct: true, pick: { slot: 'extra', value: 'none' }, icon: '🚫', label: 'nothing' },
-        { say: 'A bike, please.', correct: false, reaction: "A bike? Pets can't ride bikes! Try again." },
-      ],
-      distractorWord: 'bike',
-      swapSilly: { say: 'Do you want a hat for it?', reaction: 'A hat? Ha ha, no!' },
     },
     {
       id: 'goodbye',
@@ -202,28 +175,10 @@ const SCENE: Scene = {
       swapSilly: { say: 'Please bring it back tomorrow!', reaction: "No way! It's my best friend!" },
     },
   ],
-  makeAfterStep: 'extra',
+  makeAfterStep: 'stuff',
   makeSlots: [
-    { slot: 'pet', titleHe: 'איזו חיה?', choices: [
-      { value: 'puppy', icon: '🐶', label: 'puppy' },
-      { value: 'kitten', icon: '🐱', label: 'kitten' },
-      { value: 'rabbit', icon: '🐰', label: 'rabbit' },
-      { value: 'fish', icon: '🐟', label: 'fish' },
-    ] },
-    { slot: 'colour', titleHe: 'איזה צבע?', choices: [
-      { value: 'brown', icon: '🟤', label: 'brown' },
-      { value: 'black', icon: '⚫', label: 'black' },
-      { value: 'white', icon: '⚪', label: 'white' },
-    ] },
-    { slot: 'size', titleHe: 'גדול או קטן?', choices: [
-      { value: 'small', icon: '🤏', label: 'small' },
-      { value: 'big', icon: '🙌', label: 'big' },
-    ] },
-    { slot: 'extra', titleHe: 'מה עוד?', choices: [
-      { value: 'bed', icon: '🛏️', label: 'a bed' },
-      { value: 'toy', icon: '🧸', label: 'a toy' },
-      { value: 'none', icon: '🚫', label: 'nothing' },
-    ] },
+    { slot: 'pet', titleHe: 'איזו חיה?', choices: SHOP_PETS.map(([p, icon]) => ({ value: p, icon, label: p })) },
+    { slot: 'stuff', titleHe: 'מה החיה צריכה?', multi: true, choices: STUFF.map(i => ({ value: i.value, icon: i.icon, label: i.value })) },
   ],
   lines: {
     farewell: 'Bye! Come again soon!',
@@ -234,17 +189,11 @@ const SCENE: Scene = {
     { speaker: 'penny', en: ASK_GREET.text, he: ASK_GREET.he },
     { speaker: 'kid', en: 'Yes, please. I would like a pet.', he: 'כן, בבקשה. הייתי רוצה חיית מחמד.' },
     { speaker: 'penny', en: ASK_PET.text, he: ASK_PET.he },
-    { speaker: 'kid', en: 'A puppy, please.', he: 'גור כלבים, בבקשה.' },
-    { speaker: 'penny', en: ASK_COLOUR.text, he: ASK_COLOUR.he },
-    { speaker: 'kid', en: 'Brown, please.', he: 'חום, בבקשה.' },
-    { speaker: 'penny', en: ASK_SIZE.text, he: ASK_SIZE.he },
-    { speaker: 'kid', en: 'A small one, please.', he: 'קטן, בבקשה.' },
-    { speaker: 'penny', en: ASK_FOOD.text, he: ASK_FOOD.he },
-    { speaker: 'kid', en: 'Pet food, please.', he: 'אוכל לחיות מחמד, בבקשה.' },
-    { speaker: 'penny', en: ASK_NAME.text, he: ASK_NAME.he },
-    { speaker: 'kid', en: 'Its name is Coco.', he: 'קוראים לו קוקו.' },
-    { speaker: 'penny', en: ASK_EXTRA.text, he: ASK_EXTRA.he },
-    { speaker: 'kid', en: 'A bed, please.', he: 'מיטה, בבקשה.' },
+    { speaker: 'kid', en: 'A dog, please.', he: 'כלב, בבקשה.' },
+    { speaker: 'penny', en: ASK_STUFF.text, he: ASK_STUFF.he },
+    { speaker: 'kid', en: 'A dog bed, dog toys and a dog leash, please.', he: 'מיטה לכלב, צעצועים לכלב ורצועה, בבקשה.' },
+    { speaker: 'penny', en: ASK_PET_FOOD.text, he: ASK_PET_FOOD.he },
+    { speaker: 'kid', en: 'Yes, please.', he: 'כן, בבקשה.' },
     { speaker: 'penny', en: HERE_PET.text, he: HERE_PET.he },
     { speaker: 'kid', en: 'Thank you! Goodbye!', he: 'תודה! להתראות!' },
   ],

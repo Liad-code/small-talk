@@ -22,6 +22,10 @@ export interface KidOption {
   reaction?: string      // the character's funny reply to a silly answer (correct: false)
   icon?: string          // picture for the Build-mode choice row
   label?: string         // short word under the icon
+  /** The character's answer to this choice, said before the next question (e.g. "Good idea, let's go!"). */
+  reply?: string
+  /** Where the conversation goes after this answer: a step id, or 'end' (straight to the farewell). Default: the next step. */
+  next?: string
 }
 
 /** Role swap: the silly line the child (as the character) might pick, and the customer's reply. */
@@ -36,7 +40,8 @@ export interface SceneMulti {
   max?: number              // any number when omitted
   promptHe: string          // e.g. 'בחרו עד 3 תוספות'
   closer: string            // the child's closing word(s), e.g. 'please.' — recorded once
-  options: { say: string; he: string; icon: string; value: string }[]  // each `say` recorded alone
+  options: { say: string; he: string; icon: string; value: string; when?: { slot: string; values: string[] } }[]  // each `say` recorded alone
+  // `when`: only offered if an earlier answer picked one of these values (e.g. cat toys → only for a cat)
 }
 
 export interface SceneStep {
@@ -51,6 +56,11 @@ export interface SceneStep {
   showCorrect?: number
   /** A "pick several" step instead of single answers (`options` may then be empty). */
   multi?: SceneMulti
+  /**
+   * Show the answers as a grid of tiles to tap, like the ice-cream flavours (owner, 2026-12-21). Tiles show the
+   * option's `label` (and its `icon`, if it has one — leave it out when the child should read the word alone).
+   */
+  grid?: boolean
 }
 
 /** A slot the child must "make" in role swap (e.g. the pizza size the customer ordered). */
