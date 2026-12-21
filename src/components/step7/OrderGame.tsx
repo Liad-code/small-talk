@@ -34,11 +34,14 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
 
   const step = scene.steps[stepIdx]
   const char = scene.character
+  // "pick several" items that fit the earlier answers (e.g. only cat things for a cat)
+  const multiItems = useMemo(() => step.multi?.options.filter(o => !o.when || o.when.values.includes(order[o.when.slot])) ?? [], [step, order])
 
   // Order mode: which options to show this step — relevant answers only (owner, 2026-11-23/24:
   // no silly answers in any tab), stable per step
   const options = useMemo(() => {
     const correct = step.options.filter(o => o.correct)
+    if (step.grid) return correct // a grid keeps its order (six, seven, eight…)
     const shown = step.showCorrect ? shuffle([...correct]).slice(0, step.showCorrect) : correct
     return shuffle([...shown])
   }, [step])
@@ -92,8 +95,14 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
     }
     const nextOrder = o.pick ? { ...order, [o.pick.slot]: o.pick.value } : order
     setOrder(nextOrder)
-    const next = stepIdx + 1
-    if (next < scene.steps.length) {
+    // the character answers this choice first (e.g. "Good idea, let's go!")
+    if (o.reply) {
+      await speak('left', o.reply)
+      if (!alive.current) return
+    }
+    // the next question can depend on the answer (owner, 2026-12-21)
+    const next = o.next === 'end' ? scene.steps.length : o.next ? scene.steps.findIndex(s => s.id === o.next) : stepIdx + 1
+    if (next >= 0 && next < scene.steps.length) {
       setStepIdx(next)
       setWrong(new Set())
       setRevealed(false)
@@ -163,17 +172,21 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
 
           {step.multi && mode === 'choose' ? (
             <FlipPanel key={step.id} revealed={revealed} onReveal={() => setRevealed(true)}>
-              <MultiPicker key={step.id} items={step.multi.options} max={step.multi.max} promptHe={step.multi.promptHe} disabled={busy || !revealed}
+              <MultiPicker key={step.id} items={multiItems} max={step.multi.max} promptHe={step.multi.promptHe} disabled={busy || !revealed}
                 onConfirm={items => { const a = multiAnswer(items); void answer(a.option, a.audio) }} />
             </FlipPanel>
           ) : step.multi && mode === 'build' && !buildItems ? (
             <FlipPanel key={step.id} revealed={revealed} onReveal={() => setRevealed(true)}>
-              <MultiPicker key={step.id} items={step.multi.options} max={step.multi.max} promptHe={step.multi.promptHe} confirmHe="✓ עכשיו בונים את המשפט" disabled={busy || !revealed}
+              <MultiPicker key={step.id} items={multiItems} max={step.multi.max} promptHe={step.multi.promptHe} confirmHe="✓ עכשיו בונים את המשפט" disabled={busy || !revealed}
                 onConfirm={items => setBuildItems(items)} />
             </FlipPanel>
           ) : step.multi && mode === 'build' && buildItems ? (
             <BuildAnswer key={`${step.id}-${multiAnswer(buildItems).option.say}`} options={[multiAnswer(buildItems).option]} distractor={step.distractorWord} busy={busy}
               onDone={() => { const a = multiAnswer(buildItems); void answer(a.option, a.audio) }} />
+          ) : mode === 'choose' && step.grid ? (
+            <FlipPanel key={step.id} revealed={revealed} onReveal={() => setRevealed(true)}>
+              <GridChoice key={step.id} options={options} disabled={busy || !revealed} onPick={answer} />
+            </FlipPanel>
           ) : mode === 'choose' ? (
             <>
               {!revealed && <ThinkPrompt />}
@@ -215,7 +228,7 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
             </>
           ) : (
             <FlipPanel key={step.id} revealed={revealed} onReveal={() => setRevealed(true)}>
-              <BuildAnswer key={step.id} options={step.options.filter(o => o.correct)} distractor={step.distractorWord} busy={busy || !revealed} onDone={answer} />
+              <BuildAnswer key={step.id} options={step.options.filter(o => o.correct)} distractor={step.distractorWord} busy={busy || !revealed} onDone={answer} grid={step.grid} />
             </FlipPanel>
           )}
         </>
@@ -228,11 +241,12 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
  * Build mode: pick what you want (when there is a choice), then tap the words
  * in order. A wrong word just wobbles — same gentle style as the rest of the site.
  */
-function BuildAnswer({ options, distractor, busy, onDone }: {
+function BuildAnswer({ options, distractor, busy, onDone, grid }: {
   options: KidOption[]
   distractor: string
   busy: boolean
   onDone: (o: KidOption) => void
+  grid?: boolean
 }) {
   const correct = options.filter(o => o.correct)
   const [choice, setChoice] = useState<KidOption | null>(correct.length === 1 ? correct[0] : null)
@@ -250,6 +264,7 @@ function BuildAnswer({ options, distractor, busy, onDone }: {
   const [shakeId, setShakeId] = useState<number | null>(null)
 
   if (!choice) {
+    if (grid) return <GridChoice options={correct} disabled={busy} onPick={setChoice} />
     return (
       <div>
         <p className="text-center font-black text-gray-500 text-sm mb-2" dir="rtl">מה תבחרו?</p>
@@ -304,6 +319,33 @@ function BuildAnswer({ options, distractor, busy, onDone }: {
               ${shakeId === t.id ? 'shake border-red-300' : ''}`}
           >
             {t.text}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Answers as a grid of tiles, like the ice-cream flavours. A tile shows the option's word (and its picture,
+ * when the option has one) — for ages and colours there is no picture, so the child reads the word alone.
+ */
+function GridChoice({ options, disabled, onPick }: { options: KidOption[]; disabled: boolean; onPick: (o: KidOption) => void }) {
+  return (
+    <div dir="rtl">
+      <p className="text-center font-black text-indigo-700 text-sm mb-2">בחרו תשובה אחת</p>
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2" dir="ltr">
+        {options.map((o, i) => (
+          <button
+            key={o.say}
+            type="button"
+            disabled={disabled}
+            onClick={() => onPick(o)}
+            className="story-pop-up flex flex-col items-center justify-center min-h-[64px] rounded-2xl border-4 border-orange-200 bg-white px-1 py-2 transition-all hover:border-orange-400 active:scale-95 disabled:opacity-60"
+            style={{ animationDelay: `${i * 0.05}s` }}
+          >
+            {o.icon && <span className="text-3xl leading-none mb-1">{o.icon}</span>}
+            <span className="font-black text-[16px] text-gray-800 leading-tight text-center">{o.label ?? o.say}</span>
           </button>
         ))}
       </div>

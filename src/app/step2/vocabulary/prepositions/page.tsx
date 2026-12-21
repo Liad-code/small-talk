@@ -17,7 +17,7 @@ function LearnTab() {
   return (
     <div className="max-w-xl mx-auto px-4 py-4 pb-16 flex flex-col gap-5">
       <p className="text-center font-bold text-gray-500 text-sm" dir="rtl">
-        לחץ על כל כרטיס כדי לשמוע את מילת היחס
+        היכן החתול? לחץ על כל תמונה כדי לשמוע היכן נמצא החתול!
       </p>
       <div className="grid grid-cols-2 gap-3">
         {PREPOSITIONS.map(p => (
@@ -112,7 +112,7 @@ function Quiz1Inner({ onAgain }: { onAgain: () => void }) {
                      text-4xl shadow-lg hover:scale-110 active:scale-90 transition-all cursor-pointer select-none
                      flex items-center justify-center"
         >🔊</button>
-        <p className="text-sm font-bold text-gray-500" dir="rtl">האזן ובחר את הסצנה הנכונה</p>
+        <p className="text-sm font-bold text-gray-500" dir="rtl">לחץ כדי לשמוע היכן נמצא החתול – בחר את התמונה הנכונה</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {options.map(opt => (
@@ -192,7 +192,7 @@ function Quiz2Inner({ onAgain }: { onAgain: () => void }) {
         <span>{idx + 1} / {queue.length}</span>
         <span className="text-purple-500">✅ {score}</span>
       </div>
-      <p className="text-center text-gray-500 font-bold text-sm mb-2" dir="rtl">בחר את המילה הנכונה</p>
+      <p className="text-center text-gray-500 font-bold text-sm mb-2" dir="rtl">היכן החתול? לחץ על המילה המתארת את התמונה.</p>
       <div className="flex justify-center items-center mb-6" style={{ height: '160px' }}>
         <div className="scale-[2.5]">
           <CatBoxIllustration id={cur?.id ?? ''} />
@@ -246,10 +246,8 @@ function Ex1Inner({ onAgain }: { onAgain: () => void }) {
 
   return (
     <div className="max-w-lg mx-auto px-3 pb-16">
-      <div className="flex justify-between text-sm font-bold text-gray-400 mb-4">
-        <p className="font-bold text-gray-500 text-xs" dir="rtl">בחר במילה המתארת את החתול ביחס לקופסא:</p>
-        <span className="text-purple-500">✅ {score}/{PREPOSITIONS.length}</span>
-      </div>
+      <p className="text-center font-black text-gray-700 text-lg mb-1" dir="rtl">היכן החתול? התאם את התמונה למילה</p>
+      <p className="text-center text-sm font-bold text-purple-500 mb-4">✅ {score}/{PREPOSITIONS.length}</p>
       <div className="flex flex-col gap-2">
         {rows.map(({ item, choices }) => {
           const ans = answers[item.id]
@@ -390,10 +388,8 @@ function Ex2Inner({ onAgain }: { onAgain: () => void }) {
 
   return (
     <div className="max-w-xl mx-auto px-3 pb-16">
-      <div className="flex justify-between text-sm font-bold text-gray-400 mb-4">
-        <p className="font-bold text-gray-500 text-xs" dir="rtl">בחר את מילת היחס הנכונה</p>
-        <span className="text-purple-500">✅ {score}/{sentences.length}</span>
-      </div>
+      <p className="text-center font-black text-gray-700 text-lg mb-1" dir="rtl">בחר את מילת היחס הנכונה בהתאם למשפט ולתמונה.</p>
+      <p className="text-center text-sm font-bold text-purple-500 mb-4">✅ {score}/{sentences.length}</p>
       <div className="grid grid-cols-2 gap-3">
         {sentences.map((s, i) => {
           const ans = answers[i]

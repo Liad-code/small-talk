@@ -10,9 +10,11 @@ interface Props {
   limit?: number
   /** Custom visual for the picture column (e.g. prepositions cat-box art) — defaults to the item emoji */
   renderVisual?: (item: TrackDItem) => React.ReactNode
+  /** Replaces the default instruction line (e.g. prepositions: 'היכן החתול? …') */
+  instruction?: string
 }
 
-export function GenericMatch({ items, onComplete, limit = 6, renderVisual }: Props) {
+export function GenericMatch({ items, onComplete, limit = 6, renderVisual, instruction }: Props) {
   const speak = useSpeak()
   const [pool] = useState<TrackDItem[]>(() => shuffle([...items]).slice(0, limit))
   const [shuffledWords] = useState(() => shuffle([...pool]))
@@ -56,7 +58,7 @@ export function GenericMatch({ items, onComplete, limit = 6, renderVisual }: Pro
   return (
     <div className="max-w-sm mx-auto pb-16">
       <p className="text-center text-white font-bold text-sm mb-4" dir="rtl">
-        לחץ על מילה ואז על התמונה המתאימה — או להפך
+        {instruction ?? 'לחץ על מילה ואז על התמונה המתאימה — או להפך'}
       </p>
 
       <div className="flex gap-3">
