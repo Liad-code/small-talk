@@ -17,16 +17,18 @@ export async function GET() {
     select: {
       id: true, displayName: true, avatar: true, ageBand: true, createdAt: true,
       classMember: { select: { classroom: { select: { name: true, code: true } } } },
+      joinRequests: { where: { status: 'pending' }, take: 1, select: { classroom: { select: { name: true } } } },
     },
   })
   const progress = await summarizeProgress(children.map(c => c.id))
 
   return NextResponse.json({
     user: { name: session.user.name, email: session.user.email },
-    children: children.map(({ classMember, ...c }) => ({
+    children: children.map(({ classMember, joinRequests, ...c }) => ({
       ...c,
       ...progress.get(c.id)!,
       classroom: classMember ? { name: classMember.classroom.name, code: classMember.classroom.code } : null,
+      pendingClass: joinRequests[0]?.classroom.name ?? null,
     })),
   })
 }

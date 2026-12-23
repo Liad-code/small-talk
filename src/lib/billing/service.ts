@@ -312,6 +312,8 @@ export async function handleRecurring(payload: unknown): Promise<string> {
 export async function syncAmount(userId: string): Promise<void> {
   const sub = await db.subscription.findUnique({ where: { userId } })
   if (!sub || (sub.plan !== 'parent' && sub.plan !== 'teacher_seats') || sub.status === 'canceled' || !hasAccess(sub)) return
+  // A free subscription the owner gave by hand (no standing order in Grow): nothing to change.
+  if (sub.monthlyAmount === 0 && !sub.growTransactionId && !sub.growDirectDebitId) return
 
   const q = await quoteFor(userId, sub.plan)
   const open = await db.billingTask.findFirst({ where: { subscriptionId: sub.id, kind: 'change_amount', status: 'open' } })

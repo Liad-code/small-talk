@@ -9,7 +9,10 @@ import { TEACHER_SEAT_TIERS } from '@/lib/billing/plans'
 export async function classPlan(teacherId: string): Promise<{ plan: string; places: number | null } | null> {
   const sub = await db.subscription.findUnique({ where: { userId: teacherId } })
   if (!sub || !hasAccess(sub) || (sub.plan !== 'teacher' && sub.plan !== 'teacher_seats')) return null
-  return { plan: sub.plan, places: sub.plan === 'teacher_seats' ? TEACHER_SEAT_TIERS[Math.min(TEACHER_SEAT_TIERS.length - 1, sub.tierChosen)].upTo : null }
+  if (sub.plan !== 'teacher_seats') return { plan: sub.plan, places: null }
+  // `seats` follows the package (set on payment / package change); the owner may also set it by hand.
+  const tierPlaces = TEACHER_SEAT_TIERS[Math.min(TEACHER_SEAT_TIERS.length - 1, sub.tierChosen)].upTo
+  return { plan: sub.plan, places: sub.seats > 0 ? sub.seats : tierPlaces }
 }
 
 /** Does a teacher pay for one of this account's children? */

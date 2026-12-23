@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 import { getSessionUserId } from '@/lib/children'
 import { canUseClass, ensureClassroom } from '@/lib/billing/service'
 import { classOverview } from '@/lib/teacher'
+import { pendingForClass } from '@/lib/invites'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,10 @@ export async function GET() {
   if (!userId) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
 
   const allowed = await canUseClass(userId)
-  if (allowed) return NextResponse.json({ allowed, classroom: await classOverview(userId) })
+  if (allowed) {
+    const classroom = await classOverview(userId)
+    return NextResponse.json({ allowed, classroom, ...(classroom ? await pendingForClass(classroom.id) : { invites: [], requests: [] }) })
+  }
   // No active plan: the class is kept, its data is not shown.
   const c = await db.classroom.findUnique({ where: { teacherId: userId }, select: { _count: { select: { members: true } } } })
   return NextResponse.json({ allowed, classroom: null, waitingStudents: c?._count.members ?? 0 })

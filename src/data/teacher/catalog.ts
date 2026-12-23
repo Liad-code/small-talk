@@ -1,6 +1,6 @@
 import { LETTER_GROUPS } from '@/data/step1/letterGroups'
 import { TRACK_D_CATEGORIES } from '@/data/step1/trackDCategories'
-import { SCENE_BUNDLES } from '@/data/step7'
+import { SCENE_BUNDLES, isSceneOpen } from '@/data/step7'
 
 /**
  * Every exercise page a teacher can give as homework, built from the same data the menus use.
@@ -100,7 +100,7 @@ add(6, 'מילים נפוצות', 'sight-words/set-1', '1️⃣', 'Sight Words �
 add(6, 'מילים נפוצות', 'sight-words/set-2', '2️⃣', 'Sight Words — Set 2', 'מילים נפוצות — קבוצה 2')
 
 // ── Step 7 ──
-for (const { scene } of SCENE_BUNDLES) add(7, 'שיחות', scene.id, scene.emoji, scene.title, scene.titleHe)
+for (const { scene } of SCENE_BUNDLES.filter(b => isSceneOpen(b.scene.id))) add(7, 'שיחות', scene.id, scene.emoji, scene.title, scene.titleHe)
 
 export const EXERCISES: Exercise[] = list
 const BY_PATH = new Map(list.map(e => [e.path, e]))

@@ -66,6 +66,7 @@ export async function classOverview(teacherId: string) {
     starsBetween(ids, addDays(from, -7), addDays(from, -1)),
   ])
   return {
+    id: classroom.id,
     name: classroom.name,
     code: classroom.code,
     // plan 2: how many students the teacher pays for (the first ones to join get the places)
@@ -114,13 +115,14 @@ export async function studentDetail(teacherId: string, childId: string) {
   if (!m) return null
   const today = israelDay()
   const from = addDays(today, -13)
-  const [progress, starDays, exercises, homework, notes, groups] = await Promise.all([
+  const [progress, starDays, exercises, homework, notes, groups, worksheets] = await Promise.all([
     summarizeProgress([childId]),
     db.starDay.findMany({ where: { childProfileId: childId, day: { gte: dayToDate(from) } } }),
     db.exerciseDay.findMany({ where: { childProfileId: childId }, orderBy: { day: 'desc' }, take: 60 }),
     db.homework.findMany({ where: { memberId: m.id }, orderBy: { createdAt: 'desc' }, take: 60 }),
     db.lessonNote.findMany({ where: { memberId: m.id }, orderBy: [{ day: 'desc' }, { createdAt: 'desc' }], take: 100 }),
     db.classMember.findMany({ where: { classroomId: m.classroomId, groupName: { not: null } }, distinct: ['groupName'], select: { groupName: true } }),
+    db.worksheetTask.findMany({ where: { memberId: m.id }, orderBy: { createdAt: 'desc' }, take: 40 }),
   ])
   const byDay = new Map(starDays.map(d => [dateToDay(d.day), d.stars]))
   const p = progress.get(childId)!
@@ -136,6 +138,7 @@ export async function studentDetail(teacherId: string, childId: string) {
     recent: exercises.map(e => ({ path: e.path, day: dateToDay(e.day), stars: e.stars })),
     homework: homework.map(hwView),
     notes: notes.map(n => ({ id: n.id, day: dateToDay(n.day), text: n.text })),
+    worksheets: worksheets.map(w => ({ id: w.id, topicId: w.topicId, kind: w.kind, createdAt: w.createdAt, doneAt: w.doneAt, score: w.score, total: w.total })),
   }
 }
 export type StudentDetail = NonNullable<Awaited<ReturnType<typeof studentDetail>>>
@@ -160,15 +163,27 @@ export async function assignHomework(teacherId: string, input: { childIds: strin
 
 /** A child's homework (open + finished in the last week) with the teacher's class name. */
 export async function homeworkForChild(childId: string) {
+  const recent = { OR: [{ doneAt: null }, { doneAt: { gte: new Date(Date.now() - 7 * DAY_MS) } }] }
   const m = await db.classMember.findUnique({
     where: { childProfileId: childId },
     include: {
       classroom: { select: { name: true, teacherId: true } },
-      homework: { where: { OR: [{ doneAt: null }, { doneAt: { gte: new Date(Date.now() - 7 * DAY_MS) } }] }, orderBy: { createdAt: 'asc' } },
+      homework: { where: recent, orderBy: { createdAt: 'asc' } },
+      worksheets: { where: recent, orderBy: { createdAt: 'asc' } },
     },
   })
   if (!m || !(await canUseClass(m.classroom.teacherId))) return null
-  return { className: m.classroom.name, items: m.homework.map(hwView) }
+  return {
+    className: m.classroom.name,
+    items: m.homework.map(hwView),
+    worksheets: m.worksheets.map(w => ({ id: w.id, topicId: w.topicId, kind: w.kind, doneAt: w.doneAt, score: w.score, total: w.total })),
+  }
+}
+
+/** The teacher a child asked to join and who hasn't approved yet, if any. */
+export async function pendingClassFor(childId: string): Promise<string | null> {
+  const r = await db.joinRequest.findFirst({ where: { childProfileId: childId, status: 'pending' }, select: { classroom: { select: { name: true } } } })
+  return r?.classroom.name ?? null
 }
 
 export const EXERCISE_COUNT = EXERCISES.length

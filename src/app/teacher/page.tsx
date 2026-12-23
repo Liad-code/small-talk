@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { TEACHERS_ENABLED } from '@/lib/billing/plans'
 import type { ClassOverview, StudentRow } from '@/lib/teacher'
-import { CodeCard, Loading, TeacherIntro, TeacherShell, timeAgo } from '@/components/teacher/bits'
+import { Loading, TeacherIntro, TeacherShell, timeAgo } from '@/components/teacher/bits'
+import { InvitePanel, type Invite, type JoinReq } from '@/components/teacher/Invites'
 
-interface ClassData { allowed: boolean; classroom: ClassOverview | null; waitingStudents?: number }
+interface ClassData { allowed: boolean; classroom: ClassOverview | null; waitingStudents?: number; invites?: Invite[]; requests?: JoinReq[] }
 type Sort = 'attention' | 'stars' | 'name'
 
 const needsAttention = (s: StudentRow) => s.inactive || s.homeworkLate > 0
@@ -75,7 +76,7 @@ export default function TeacherPage() {
   return (
     <TeacherShell>
       <h1 className="font-display text-3xl font-bold text-gray-800 mb-4">התלמידים שלי</h1>
-      <CodeCard code={c.code} name={c.name} onRename={rename} />
+      <InvitePanel className={c.name} invites={data.invites ?? []} requests={data.requests ?? []} onRename={rename} onChange={load} />
       {c.places != null && c.students.length > c.places && (
         <p className="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 mt-3 font-bold text-amber-900 text-sm">
           יש לכם יותר תלמידים ממה שהחבילה מכילה. התלמידים שהצטרפו אחרונים צריכים מנוי משפחתי. <Link href="/pricing" className="text-primary">להגדלת החבילה</Link>
@@ -99,9 +100,9 @@ export default function TeacherPage() {
         <section className="bg-white border-2 border-purple-100 rounded-3xl p-6">
           <h2 className="font-display font-bold text-xl text-gray-800 mb-3">כך מתחילים</h2>
           <ol className="flex flex-col gap-3 font-bold text-gray-600">
-            <li>1. שולחים להורים את הקישור בוואטסאפ.</li>
-            <li>2. ההורה מתחבר, בוחר את פרופיל הילד ומאשר.</li>
-            <li>3. התלמיד מופיע כאן, ואפשר לתת לו שיעורי בית.</li>
+            <li>1. יוצרים קישור אישי לתלמיד ושולחים להורים בוואטסאפ.</li>
+            <li>2. ההורה מתחבר ובוחר את פרופיל הילד.</li>
+            <li>3. אתם מאשרים, והתלמיד מופיע כאן. אפשר לתת לו שיעורי בית.</li>
           </ol>
         </section>
       ) : (

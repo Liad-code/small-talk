@@ -8,6 +8,15 @@ import { useActiveProfile } from '@/components/providers/ProfileProvider'
 interface Child { id: string; displayName: string; avatar: string }
 const json = { 'content-type': 'application/json' }
 const clean = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)
+const ERRORS: Record<string, string> = {
+  not_found: 'הקוד לא נמצא. בדקו אותו מול המורה.',
+  used: 'הקישור הזה כבר נוצל. כל קישור אישי עובד פעם אחת בלבד, אז בקשו מהמורה קישור חדש.',
+  expired: 'תוקף הקישור עבר. בקשו מהמורה קישור חדש.',
+  old_code: 'זה קוד הכיתה הישן, והוא כבר לא משמש להצטרפות. בקשו מהמורה קישור אישי.',
+  class_full: 'אצל המורה אין כרגע מקום לתלמידים נוספים. כדאי לפנות למורה.',
+  already_member: 'הפרופיל הזה כבר מחובר למורה הזה.',
+  own_class: 'זה הקישור שיצרתם לתלמידים שלכם. שלחו אותו לתלמיד.',
+}
 
 /** /join or /join/CODE — a family connects a child to their private teacher. */
 export default function JoinPage({ params }: { params: { code?: string[] } }) {
@@ -27,8 +36,9 @@ export default function JoinPage({ params }: { params: { code?: string[] } }) {
     setError(null)
     const r = await fetch(`/api/classes/join?code=${encodeURIComponent(c)}`, { cache: 'no-store' }).catch(() => null)
     setBusy(false)
-    if (r?.ok) setTeacher((await r.json()).classroom.name)
-    else setError(r?.status === 404 ? 'הקוד לא נמצא. בדקו אותו מול המורה.' : r?.status === 429 ? 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.' : 'משהו השתבש. נסו שוב.')
+    if (r?.ok) { setTeacher((await r.json()).classroom.name); return }
+    const reason = r ? (await r.json().catch(() => ({}))).error : null
+    setError(r?.status === 429 ? 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.' : ERRORS[reason] ?? 'משהו השתבש. נסו שוב.')
   }, [])
 
   useEffect(() => {
@@ -57,7 +67,7 @@ export default function JoinPage({ params }: { params: { code?: string[] } }) {
         setPick(child.id)
       }
       const r = await fetch('/api/classes/join', { method: 'POST', headers: json, body: JSON.stringify({ childId: child.id, code }) })
-      if (!r.ok) { setError(r.status === 409 ? 'אצל המורה אין כרגע מקום לתלמידים נוספים. כדאי לפנות למורה.' : 'החיבור לא הצליח. נסו שוב.'); setBusy(false); return }
+      if (!r.ok) { setError(ERRORS[(await r.json().catch(() => ({}))).error] ?? 'החיבור לא הצליח. נסו שוב.'); setBusy(false); return }
       await fetch('/api/children/active', { method: 'POST', headers: json, body: JSON.stringify({ id: child.id }) })
       await refresh()
       setJoined(child.displayName)
@@ -73,16 +83,16 @@ export default function JoinPage({ params }: { params: { code?: string[] } }) {
       <Header />
       <main className="max-w-md mx-auto px-4 py-8" dir="rtl">
         <div className="text-center mb-5">
-          <div className="text-6xl mb-2">{joined ? '🎉' : '🔑'}</div>
-          <h1 className="font-display text-3xl font-bold text-gray-800">{joined ? `${joined} מחובר/ת!` : 'מתחברים למורה'}</h1>
+          <div className="text-6xl mb-2">{joined ? '📨' : '🔑'}</div>
+          <h1 className="font-display text-3xl font-bold text-gray-800">{joined ? 'הבקשה נשלחה למורה' : 'מתחברים למורה'}</h1>
           {!joined && <p className="font-bold text-gray-500 mt-1">מקבלים שיעורי בית, והמורה רואה את ההתקדמות.</p>}
         </div>
 
         {joined ? (
           <div className={`${box} text-center`}>
-            <p className="font-bold text-gray-600 mb-5">שיעורי הבית מהמורה יופיעו במסך הבית.</p>
-            <Link href="/homework" className="btn-kid bg-primary no-underline inline-block">לשיעורי הבית</Link>
-            <p className="text-sm font-bold text-gray-500 mt-4">אין לכם מנוי? בזכות המורה, <Link href="/pricing" className="text-primary">המנוי המשפחתי בהנחה</Link>. אם המורה משלם על התלמידים, הגישה כבר פתוחה.</p>
+            <p className="font-bold text-gray-600 mb-5">החיבור של {joined} למורה יופעל אחרי שהמורה יאשר. אז שיעורי הבית מהמורה יופיעו בעמוד שיעורי הבית.</p>
+            <Link href="/homework" className="btn-kid bg-primary no-underline inline-block">לעמוד שיעורי הבית</Link>
+            <p className="text-sm font-bold text-gray-500 mt-4">אין לכם מנוי? בזכות המורה, <Link href="/pricing" className="text-primary">המנוי המשפחתי בהנחה</Link>. אם המורה משלם על התלמידים, הגישה תיפתח מיד אחרי האישור.</p>
             <p className="mt-4"><Link href="/step1" className="font-bold text-primary no-underline">להתחיל לתרגל</Link></p>
           </div>
         ) : status === 'loading' ? <p className="text-center font-bold text-gray-500 py-8">טוען...</p>
@@ -94,7 +104,7 @@ export default function JoinPage({ params }: { params: { code?: string[] } }) {
           </div>
         ) : !teacher ? (
           <form className={box} onSubmit={e => { e.preventDefault(); lookup(code) }}>
-            <label htmlFor="code" className="block font-black text-gray-800 mb-2">הקוד שקיבלתם מהמורה</label>
+            <label htmlFor="code" className="block font-black text-gray-800 mb-2">הקוד האישי שקיבלתם מהמורה</label>
             <input id="code" value={code} onChange={e => setCode(clean(e.target.value))} dir="ltr" autoComplete="off" autoCapitalize="characters" className="w-full border-2 border-purple-200 rounded-2xl px-3 py-3 font-display font-black text-3xl tracking-[0.2em] text-center text-gray-800 focus:outline-none focus:border-primary" />
             <button disabled={busy || code.length < 4} className="btn-kid bg-primary w-full mt-4 disabled:opacity-50">{busy ? 'בודקים…' : 'המשך'}</button>
           </form>
@@ -110,7 +120,8 @@ export default function JoinPage({ params }: { params: { code?: string[] } }) {
                 : <button onClick={() => setPick('new')} className={row(false)}><span className="text-2xl leading-none">➕</span><span className="font-bold text-gray-600">פרופיל חדש</span></button>)}
             </div>
             <p className="text-sm font-bold text-gray-500 mt-4">המורה יראה את שם הפרופיל, את התרגולים ואת הכוכבים. פרטי החשבון שלכם לא מוצגים, ואפשר לנתק בכל עת בעמוד ״החשבון שלי״.</p>
-            <button onClick={join} disabled={busy || !pick || (pick === 'new' && !newName.trim())} className="btn-kid bg-green-700 w-full mt-4 disabled:opacity-50">{busy ? 'מחברים…' : 'אישור וחיבור'}</button>
+            <button onClick={join} disabled={busy || !pick || (pick === 'new' && !newName.trim())} className="btn-kid bg-green-700 w-full mt-4 disabled:opacity-50">{busy ? 'שולחים…' : 'שליחת בקשה למורה'}</button>
+            <p className="text-xs font-bold text-gray-500 mt-2 text-center">הקישור אישי ועובד פעם אחת. המורה יאשר את החיבור.</p>
           </div>
         )}
         {error && <p role="alert" className="bg-red-50 border-2 border-red-200 rounded-2xl px-4 py-3 mt-4 font-bold text-red-700 text-center">{error}</p>}

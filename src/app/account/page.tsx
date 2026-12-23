@@ -22,6 +22,7 @@ interface ChildOverview {
   levelsDone: number
   lastActive: string | null
   classroom: { name: string; code: string } | null
+  pendingClass?: string | null
 }
 
 interface Billing {
@@ -235,6 +236,8 @@ export default function AccountPage() {
                   🚪 התנתקות
                 </button>
                 <hr className="border-gray-100" />
+                <Devices />
+                <hr className="border-gray-100" />
                 {!confirmDelete ? (
                   <button
                     onClick={() => setConfirmDelete(true)}
@@ -282,7 +285,15 @@ function ClassCode({ child, discount, onChange }: { child: ChildOverview; discou
     })
     setBusy(false)
     if (res.ok) { setOpen(false); setCode(''); onChange(); return }
-    setError(res.status === 404 ? 'הקוד לא נמצא. בדקו אותו מול המורה.' : res.status === 409 ? 'אצל המורה אין כרגע מקום לתלמידים נוספים.' : res.status === 429 ? 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.' : 'משהו השתבש, נסו שוב.')
+    const reason = (await res.json().catch(() => ({}))).error as string
+    setError(res.status === 429 ? 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.' : ({
+      not_found: 'הקוד לא נמצא. בדקו אותו מול המורה.',
+      used: 'הקוד הזה כבר נוצל. כל קוד אישי עובד פעם אחת, אז בקשו מהמורה קוד חדש.',
+      expired: 'תוקף הקוד עבר. בקשו מהמורה קוד חדש.',
+      old_code: 'זה קוד הכיתה הישן. בקשו מהמורה קוד אישי.',
+      class_full: 'אצל המורה אין כרגע מקום לתלמידים נוספים.',
+      already_member: 'הפרופיל כבר מחובר למורה הזה.',
+    } as Record<string, string>)[reason] ?? 'משהו השתבש, נסו שוב.')
   }
 
   async function leave() {
@@ -293,6 +304,13 @@ function ClassCode({ child, discount, onChange }: { child: ChildOverview; discou
     onChange()
   }
 
+  if (!child.classroom && child.pendingClass) {
+    return (
+      <div className="mt-3 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs font-bold text-amber-900">
+        ⏳ ממתין לאישור של {child.pendingClass}
+      </div>
+    )
+  }
   if (child.classroom) {
     return (
       <div className="mt-3 flex items-center justify-between gap-2 bg-indigo-50 border border-indigo-100 rounded-xl px-3 py-2 text-xs font-bold">
@@ -314,19 +332,41 @@ function ClassCode({ child, discount, onChange }: { child: ChildOverview; discou
         <input
           value={code}
           onChange={e => setCode(e.target.value.toUpperCase())}
-          placeholder="קוד המורה"
-          aria-label="קוד המורה"
+          placeholder="הקוד האישי מהמורה"
+          aria-label="הקוד האישי מהמורה"
           maxLength={12}
           dir="ltr"
           className="flex-1 min-w-0 border-2 border-indigo-200 rounded-lg px-2 py-1.5 font-black tracking-widest text-center text-gray-700 focus:outline-none focus:border-indigo-400"
         />
-        <button onClick={join} disabled={busy || code.trim().length < 4} className="px-3 rounded-lg bg-indigo-500 text-white font-bold text-sm disabled:opacity-50 cursor-pointer">הצטרפות</button>
+        <button onClick={join} disabled={busy || code.trim().length < 4} className="px-3 rounded-lg bg-indigo-500 text-white font-bold text-sm disabled:opacity-50 cursor-pointer">שליחה למורה</button>
       </div>
       <p className="text-[11px] font-bold text-gray-500 mt-2">
-        המורה יראה את שם הפרופיל ({child.displayName}), את התרגולים ואת הכוכבים, ויוכל לתת שיעורי בית. פרטי החשבון שלכם לא מוצגים.
+        אחרי שהמורה יאשר, הוא יראה את שם הפרופיל ({child.displayName}), את התרגולים ואת הכוכבים, ויוכל לתת שיעורי בית. פרטי החשבון שלכם לא מוצגים.
         {discount ? ` משפחות שמצטרפות למנוי אחרי ההצטרפות למורה מקבלות ${discount}% הנחה.` : ''}
       </p>
       {error && <p className="text-xs font-bold text-red-600 mt-1">{error}</p>}
+    </div>
+  )
+}
+
+/** Signed-in devices: the account works on up to N at once; the one used longest ago is signed out. */
+function Devices() {
+  const [info, setInfo] = useState<{ count: number; max: number } | null>(null)
+  const [done, setDone] = useState(false)
+  const load = useCallback(() => { fetch('/api/account/sessions', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(setInfo).catch(() => {}) }, [])
+  useEffect(load, [load])
+  async function others() {
+    if (!confirm('לנתק את כל המכשירים האחרים? המכשיר הזה יישאר מחובר.')) return
+    await fetch('/api/account/sessions', { method: 'DELETE' })
+    setDone(true)
+    load()
+  }
+  if (!info) return null
+  return (
+    <div className="text-sm font-bold text-gray-600" data-v="devices">
+      <p>📱 מחובר עכשיו ב-{info.count === 1 ? 'מכשיר אחד' : `${info.count} מכשירים`}. אפשר להתחבר בעד {info.max} מכשירים בו-זמנית; התחברות במכשיר נוסף מנתקת את המכשיר שלא היה בשימוש הכי הרבה זמן.</p>
+      {info.count > 1 && !done && <button onClick={others} className="mt-1 text-primary underline cursor-pointer">ניתוק כל המכשירים האחרים</button>}
+      {done && <p className="mt-1 text-green-700">✓ המכשירים האחרים נותקו.</p>}
     </div>
   )
 }

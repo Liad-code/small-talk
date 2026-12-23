@@ -39,9 +39,10 @@ export function scramble(word: string, r: Rand): string {
 }
 
 /** Words hidden left-to-right and top-to-bottom only (young readers), the rest filled with letters. */
-export function makeWordSearch(words: string[], r: Rand, size = 10): { grid: string[][]; size: number; placed: string[] } {
+export function makeWordSearch(words: string[], r: Rand, size = 10): { grid: string[][]; size: number; placed: string[]; cells: Record<string, number[]> } {
   const grid: string[][] = Array.from({ length: size }, () => Array(size).fill(''))
   const placed: string[] = []
+  const cells: Record<string, number[]> = {} // word → its cells (y * size + x), first letter first
   for (const word of [...words].sort((a, b) => b.length - a.length)) {
     const letters = word.toLowerCase().replace(/[^a-z]/g, '')
     if (letters.length < 2 || letters.length > size) continue
@@ -53,10 +54,21 @@ export function makeWordSearch(words: string[], r: Rand, size = 10): { grid: str
       if (!Array.from(letters).every((c, i) => { const [cy, cx] = at(i); return !grid[cy][cx] || grid[cy][cx] === c })) continue
       Array.from(letters).forEach((c, i) => { const [cy, cx] = at(i); grid[cy][cx] = c })
       placed.push(word)
+      cells[word] = Array.from(letters, (_, i) => { const [cy, cx] = at(i); return cy * size + cx })
       break
     }
   }
   const abc = 'abcdefghijklmnoprstuvwy'
   for (const row of grid) for (let x = 0; x < size; x++) if (!row[x]) row[x] = abc[Math.floor(r() * abc.length)]
-  return { grid, size, placed }
+  return { grid, size, placed, cells }
+}
+
+/** "I like pizza." → its words in a mixed order (never the right one, when it can be avoided). */
+export function mixWords(sentence: string, r: Rand): string[] {
+  const parts = sentence.trim().split(/\s+/)
+  for (let i = 0; i < 20; i++) {
+    const s = shuffled(parts, r)
+    if (s.join(' ') !== parts.join(' ')) return s
+  }
+  return parts
 }

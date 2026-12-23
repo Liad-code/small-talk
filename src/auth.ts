@@ -4,8 +4,30 @@ import { PrismaAdapter } from '@auth/prisma-adapter'
 import { db } from '@/lib/db'
 import { isAdminEmail } from '@/lib/adminEmails'
 
+/**
+ * One account, a few devices: each sign-in makes a session; beyond MAX_DEVICES the sessions used
+ * longest ago are signed out (so an account passed around keeps throwing people out). Admins are exempt.
+ */
+export const MAX_DEVICES = Math.max(1, Number(process.env.MAX_DEVICES) || 3)
+const baseAdapter = PrismaAdapter(db)
+export const adapter: typeof baseAdapter = {
+  ...baseAdapter,
+  async createSession(data) {
+    const session = await baseAdapter.createSession!(data)
+    try {
+      const user = await db.user.findUnique({ where: { id: data.userId }, select: { role: true, email: true } })
+      if (user && user.role !== 'ADMIN' && !isAdminEmail(user.email)) {
+        // `expires` moves forward whenever a session is used, so the smallest = used longest ago
+        const keep = await db.session.findMany({ where: { userId: data.userId }, orderBy: { expires: 'desc' }, take: MAX_DEVICES, select: { id: true } })
+        await db.session.deleteMany({ where: { userId: data.userId, id: { notIn: keep.map(k => k.id) } } })
+      }
+    } catch { /* never block a sign-in over this */ }
+    return session
+  },
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(db),
+  adapter,
   session: { strategy: 'database' },
   trustHost: true,
   providers: [

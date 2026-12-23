@@ -280,7 +280,7 @@ function PricingContent() {
                         {p.icon} <span className="font-black">{p.titleHe}</span> — <span className="font-bold text-gray-500">{p.descHe}</span>
                       </li>
                     ))}
-                    {TEACHERS_ENABLED && discount > 0 && <li>👩‍🏫 קיבלתם קוד מהמורה? <Link href="/join" className="text-primary">הזינו אותו כאן</Link> לפני התשלום, וקבלו {discount}% הנחה על המנוי</li>}
+                    {TEACHERS_ENABLED && discount > 0 && <li>👩‍🏫 קיבלתם קישור אישי מהמורה? <Link href="/join" className="text-primary">התחברו למורה</Link> לפני התשלום, וקבלו {discount}% הנחה על המנוי</li>}
                   </ul>
                 </>
               ) : (
@@ -292,11 +292,11 @@ function PricingContent() {
                         <span className="font-display font-black text-lg text-gray-800">ההורים מצטרפים בהנחה</span>
                         <span className="font-display font-black text-2xl text-primary whitespace-nowrap">{ils(TEACHER_MONTHLY)}<span className="text-sm text-gray-400"> / חודש</span></span>
                       </div>
-                      <p className="text-sm font-bold text-gray-500 mt-1">אתם משלמים רק על הכלים. משפחות שמצטרפות עם הקוד שלכם מקבלות {discount}% הנחה על המנוי המשפחתי.</p>
+                      <p className="text-sm font-bold text-gray-500 mt-1">אתם משלמים רק על הכלים. משפחות שמצטרפות דרככם מקבלות {discount}% הנחה על המנוי המשפחתי.</p>
                     </button>
                     <div role="button" tabIndex={0} onClick={() => setPlan('teacher_seats')} onKeyDown={e => e.key === 'Enter' && setPlan('teacher_seats')} aria-pressed={plan === 'teacher_seats'} className={`rounded-2xl border-2 p-4 cursor-pointer transition-all ${plan === 'teacher_seats' ? 'border-primary bg-purple-50 shadow' : 'border-gray-200 hover:border-purple-200'}`}>
                       <span className="font-display font-black text-lg text-gray-800">אתם משלמים על התלמידים</span>
-                      <p className="text-sm font-bold text-gray-500 mt-1">התלמידים מקבלים גישה מלאה בלי מנוי משפחתי. ההורה רק מתחבר ומזין את הקוד שלכם.</p>
+                      <p className="text-sm font-bold text-gray-500 mt-1">התלמידים מקבלים גישה מלאה בלי מנוי משפחתי. ההורה רק מתחבר עם הקישור האישי ששלחתם, ואתם מאשרים.</p>
                       <div className="grid grid-cols-3 gap-2 mt-3">
                         {TEACHER_SEAT_TIERS.map((t, i) => (
                           <button key={t.labelHe} onClick={e => { e.stopPropagation(); setPlan('teacher_seats'); setSeatPick(i) }} aria-pressed={plan === 'teacher_seats' && seatPick === i}

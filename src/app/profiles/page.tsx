@@ -15,6 +15,8 @@ interface Child {
   ageBand?: string | null
 }
 
+interface Student { id: string; displayName: string; avatar: string; weekStars: number }
+
 const AVATARS = ['🦉', '🦁', '🐼', '🦊', '🐸', '🦄', '🐯', '🐙', '🦖', '🐨', '🚀', '⭐']
 
 export default function ProfilesPage() {
@@ -30,12 +32,20 @@ export default function ProfilesPage() {
   const [busy, setBusy] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [importAsk, setImportAsk] = useState<Child | null>(null)
+  const [isTeacher, setIsTeacher] = useState(false)
+  const [students, setStudents] = useState<Student[] | null>(null)
 
   const loadChildren = useCallback(async () => {
     const res = await fetch('/api/children', { cache: 'no-store' })
     if (res.ok) {
       const data = await res.json()
       setChildren(data.children)
+      // A teacher's profiles page: their own profile + their students (no new profiles).
+      if (data.kind === 'teacher') {
+        setIsTeacher(true)
+        fetch('/api/teacher/class', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null))
+          .then(d => setStudents(d?.classroom?.students ?? [])).catch(() => setStudents([]))
+      }
     }
     setLoading(false)
   }, [])
@@ -144,13 +154,13 @@ export default function ProfilesPage() {
       <Header />
 
       <div className="max-w-2xl mx-auto px-4 py-10">
-        <h1 className="font-display text-4xl font-bold text-gray-800 text-center mb-1">מי לומד עכשיו?</h1>
-        <p className="font-bold text-gray-400 text-center mb-8" dir="rtl">בחרו פרופיל — ההתקדמות של כל ילד נשמרת בנפרד</p>
+        <h1 className="font-display text-4xl font-bold text-gray-800 text-center mb-1">{isTeacher ? 'הפרופיל שלי והתלמידים' : 'מי לומד עכשיו?'}</h1>
+        <p className="font-bold text-gray-400 text-center mb-8" dir="rtl">{isTeacher ? 'עם הפרופיל שלכם מתרגלים ומראים תרגילים בשיעור. לחיצה על תלמיד פותחת את ההתקדמות שלו.' : 'בחרו פרופיל — ההתקדמות של כל ילד נשמרת בנפרד'}</p>
 
         {loading ? (
           <div className="text-center text-gray-400 font-bold py-10">טוען...</div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4" dir="rtl">
             {children.map(c => (
               <div
                 key={c.id}
@@ -172,14 +182,14 @@ export default function ProfilesPage() {
                 ) : (
                   <div className="flex justify-center gap-3 mt-2">
                     <button onClick={() => setEditingId(c.id)} className="text-xs font-bold text-gray-400 hover:text-primary cursor-pointer">✏️ שינוי שם</button>
-                    <button onClick={() => deleteChild(c.id)} className="text-xs font-bold text-gray-400 hover:text-red-500 cursor-pointer">🗑️ מחיקה</button>
+                    {!isTeacher && <button onClick={() => deleteChild(c.id)} className="text-xs font-bold text-gray-400 hover:text-red-500 cursor-pointer">🗑️ מחיקה</button>}
                   </div>
                 )}
               </div>
             ))}
 
-            {/* Add child */}
-            {!creating ? (
+            {/* Add child (not for teachers: their students come from the class) */}
+            {isTeacher ? null : !creating ? (
               <button
                 onClick={() => setCreating(true)}
                 className="bg-purple-50 border-4 border-dashed border-purple-300 rounded-3xl p-5 text-center
@@ -224,7 +234,29 @@ export default function ProfilesPage() {
         )}
       </div>
 
-      {TEACHERS_ENABLED && status === 'authenticated' && (
+      {isTeacher && students && (
+        <section className="max-w-2xl mx-auto px-4 pb-12" dir="rtl" data-v="teacher-students">
+          <div className="flex items-baseline justify-between gap-2 mb-3">
+            <h2 className="font-display text-2xl font-bold text-gray-800">התלמידים שלי</h2>
+            <Link href="/teacher" className="text-sm font-bold text-primary no-underline">לאזור המורים</Link>
+          </div>
+          {students.length === 0 ? (
+            <p className="bg-white border-2 border-purple-100 rounded-2xl p-5 font-bold text-gray-500">עוד אין תלמידים. <Link href="/teacher" className="text-primary">ליצירת קישור הזמנה</Link></p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {students.map(st => (
+                <Link key={st.id} href={`/teacher/students/${st.id}`} className="bg-white border-4 border-indigo-100 hover:border-primary rounded-3xl p-5 text-center no-underline card-3d">
+                  <div className="text-5xl mb-2">{st.avatar}</div>
+                  <div className="font-display font-bold text-lg text-gray-800">{st.displayName}</div>
+                  <div className="text-xs font-bold text-amber-700 mt-1">⭐ {st.weekStars} השבוע</div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {TEACHERS_ENABLED && status === 'authenticated' && !isTeacher && (
         <p className="text-center pb-10" dir="rtl">
           <Link href="/join" className="inline-block font-black text-primary bg-purple-50 border-2 border-purple-200 rounded-2xl px-5 py-3 no-underline hover:border-primary">🔑 יש לי קוד מהמורה</Link>
         </p>

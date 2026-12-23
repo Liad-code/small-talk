@@ -64,7 +64,7 @@ function Assign() {
       </div>
     )
   }
-  if (students.length === 0) return <p className="text-center font-bold text-gray-500 py-16">קודם צריך תלמיד. שלחו להורים את הקוד שלכם, והתלמידים יופיעו כאן.</p>
+  if (students.length === 0) return <p className="text-center font-bold text-gray-500 py-16">קודם צריך תלמיד. שלחו להורים קישור אישי מאזור המורים, ואחרי שתאשרו התלמידים יופיעו כאן.</p>
 
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]))
   const togglePath = (p: string) => setPaths(v => (v.includes(p) ? v.filter(x => x !== p) : v.length < MAX_PICK ? [...v, p] : v))

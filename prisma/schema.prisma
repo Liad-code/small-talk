@@ -134,8 +134,63 @@ model Classroom {
   name      String
   createdAt DateTime @default(now())
 
-  teacher User          @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-  members ClassMember[]
+  teacher  User          @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  members  ClassMember[]
+  invites  ClassInvite[]
+  requests JoinRequest[]
+}
+
+/// A personal, single-use invitation for one student. The class code itself no longer lets anyone in:
+/// a forwarded invite that was already used opens nothing, and every join waits for the teacher.
+model ClassInvite {
+  id          String    @id @default(cuid())
+  classroomId String
+  code        String    @unique // 8 characters, typed or opened as /join/CODE
+  label       String?   // who the teacher meant it for, e.g. "דני"
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  usedAt      DateTime?
+
+  classroom Classroom     @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  requests  JoinRequest[]
+
+  @@index([classroomId])
+}
+
+/// A family asked to join with an invite; the child joins the class only when the teacher approves.
+model JoinRequest {
+  id             String    @id @default(cuid())
+  classroomId    String
+  inviteId       String?
+  childProfileId String
+  status         String    @default("pending") // pending | approved | rejected
+  createdAt      DateTime  @default(now())
+  decidedAt      DateTime?
+
+  classroom Classroom    @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  invite    ClassInvite? @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+  child     ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
+
+  @@index([classroomId, status])
+  @@index([childProfileId])
+}
+
+/// A worksheet the teacher sent to one student, solved on screen. The sheet itself is rebuilt
+/// from (topicId, kind, seed), so both sides see exactly the same questions.
+model WorksheetTask {
+  id        String    @id @default(cuid())
+  memberId  String
+  topicId   String
+  kind      String
+  seed      Int
+  createdAt DateTime  @default(now())
+  doneAt    DateTime?
+  score     Int?
+  total     Int?
+
+  member ClassMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, doneAt])
 }
 
 model ClassMember {
@@ -147,8 +202,9 @@ model ClassMember {
 
   classroom Classroom    @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   child     ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
-  homework  Homework[]
-  notes     LessonNote[]
+  homework   Homework[]
+  notes      LessonNote[]
+  worksheets WorksheetTask[]
 
   @@index([classroomId])
 }
@@ -201,6 +257,7 @@ model ChildProfile {
   step1Progress Step1Progress[]
   stepStars     StepStars[]
   classMember   ClassMember?
+  joinRequests  JoinRequest[]
   starDays      StarDay[]
   exerciseDays  ExerciseDay[]
 

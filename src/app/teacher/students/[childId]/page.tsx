@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { StudentDetail } from '@/lib/teacher'
 import { dayLabel, ExerciseName, Loading, TeacherShell, timeAgo } from '@/components/teacher/bits'
+import { kindById, topicById } from '@/data/teacher/worksheetTopics'
 
 const json = { 'content-type': 'application/json' }
 const card = 'bg-white border-2 border-purple-100 rounded-3xl p-4 sm:p-5 mb-4'
@@ -112,6 +113,36 @@ export default function StudentPage({ params }: { params: { childId: string } })
               )}
             </li>
           ))}
+        </ul>
+      </section>
+
+      <section className={card} data-v="worksheets">
+        <div className="flex items-baseline justify-between gap-2 mb-3">
+          <h2 className={h2}>דפי עבודה</h2>
+          <Link href="/teacher/worksheets" className="text-sm font-bold text-primary no-underline">לשליחת דף</Link>
+        </div>
+        {s.worksheets.length === 0 && <p className="font-bold text-gray-500">עוד לא נשלחו דפי עבודה.</p>}
+        <ul className="flex flex-col divide-y divide-gray-100">
+          {s.worksheets.map(w => {
+            const t = topicById(w.topicId), k = kindById(w.kind)
+            return (
+              <li key={w.id} className="flex items-center gap-2 py-2.5">
+                <span className="text-2xl leading-none" aria-hidden="true">{t?.emoji ?? '📄'}</span>
+                <div className="flex-1 min-w-0">
+                  <span className="block font-black text-gray-800 text-[15px] leading-tight"><bdi dir="ltr">{t?.en ?? 'דף עבודה'}</bdi></span>
+                  <span className="block text-xs font-bold text-gray-500">{t ? `שלב ${t.step} · ` : ''}{k?.he}{w.doneAt ? ` · נפתר ${timeAgo(w.doneAt)}` : ` · נשלח ${timeAgo(w.createdAt)}`}</span>
+                </div>
+                {w.doneAt ? (
+                  <span className={`text-xs font-black rounded-full px-2.5 py-1 whitespace-nowrap ${w.score === w.total ? 'bg-green-100 text-green-900' : 'bg-amber-100 text-amber-900'}`} title="תשובות נכונות כבר בפעם הראשונה">{w.score}/{w.total} נכונים</span>
+                ) : (
+                  <>
+                    <span className="bg-indigo-50 text-indigo-800 text-xs font-black rounded-full px-2.5 py-1 whitespace-nowrap">ממתין</span>
+                    <button disabled={busy} onClick={async () => { if (await call(`/api/teacher/worksheets?id=${w.id}`, { method: 'DELETE' })) load() }} aria-label="ביטול הדף" className="text-gray-500 hover:text-red-600 w-9 h-9 cursor-pointer">✕</button>
+                  </>
+                )}
+              </li>
+            )
+          })}
         </ul>
       </section>
 

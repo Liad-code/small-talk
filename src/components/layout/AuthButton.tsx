@@ -1,15 +1,33 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSession, signIn, signOut } from 'next-auth/react'
 import { TEACHERS_ENABLED } from '@/lib/billing/plans'
 import { useActiveProfile } from '@/components/providers/ProfileProvider'
+
+type Kind = 'teacher' | 'student' | 'parent'
+let kindCache: { userId: string; kind: Kind } | null = null
+
+/** Teacher / student family / family — decides the menu labels. Fetched once per page load. */
+function useAccountKind(userId: string | undefined): Kind | null {
+  const [kind, setKind] = useState<Kind | null>(kindCache && kindCache.userId === userId ? kindCache.kind : null)
+  useEffect(() => {
+    if (!userId || !TEACHERS_ENABLED || (kindCache && kindCache.userId === userId)) return
+    fetch('/api/me', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
+      if (!d?.kind) return
+      kindCache = { userId, kind: d.kind }
+      setKind(d.kind)
+    }).catch(() => {})
+  }, [userId])
+  return kind
+}
 
 /** Compact sign-in / avatar button for the Header. */
 export function AuthButton() {
   const { data: session, status } = useSession()
   const { child } = useActiveProfile()
   const [menuOpen, setMenuOpen] = useState(false)
+  const kind = useAccountKind(session?.user?.id)
 
   if (status === 'loading') {
     return <div className="w-11 h-11 rounded-2xl bg-gray-100 border-2 border-gray-200 animate-pulse" />
@@ -72,7 +90,7 @@ export function AuthButton() {
             className="block w-full text-left px-3 py-2 rounded-xl font-bold text-sm text-gray-600
                        hover:bg-purple-50 transition-colors no-underline"
           >
-            👨‍👩‍👧‍👦 החלפת פרופיל
+            {kind === 'teacher' ? '🧑‍🎓 הפרופיל והתלמידים' : '👨‍👩‍👧‍👦 החלפת פרופיל'}
           </Link>
           <Link
             href="/account"
@@ -84,12 +102,12 @@ export function AuthButton() {
           </Link>
           {TEACHERS_ENABLED && (
             <Link
-              href="/teacher"
+              href={kind === 'student' ? '/homework' : '/teacher'}
               onClick={() => setMenuOpen(false)}
               className="block w-full text-left px-3 py-2 rounded-xl font-bold text-sm text-gray-600
                          hover:bg-purple-50 transition-colors no-underline"
             >
-              👩‍🏫 אזור המורים
+              {kind === 'student' ? '📝 המורה ושיעורי הבית' : '👩‍🏫 אזור המורים'}
             </Link>
           )}
           {session.user.role === 'ADMIN' && (

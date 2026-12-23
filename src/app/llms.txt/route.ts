@@ -31,7 +31,7 @@ A free taste of Step 1 is available after signing in with Google. No credit card
 
 ${TEACHERS_ENABLED ? `
 ## For private English teachers
-Two plans. (1) ₪${TEACHER_MONTHLY / 100} per month; families who join with the teacher's code get ${CLASS_DISCOUNT_PERCENT}% off their family plan. (2) The teacher pays for the students' access: ${TEACHER_SEAT_TIERS.map(t => `up to ${t.upTo} students ₪${t.price / 100}`).join(', ')} per month. Both include a student code, progress for each student, homework that ticks itself off, printable worksheets, monthly parent reports and a private lesson log. Details: ${SITE_URL}/teacher
+Two plans. (1) ₪${TEACHER_MONTHLY / 100} per month; families who join through the teacher get ${CLASS_DISCOUNT_PERCENT}% off their family plan. (2) The teacher pays for the students' access: ${TEACHER_SEAT_TIERS.map(t => `up to ${t.upTo} students ₪${t.price / 100}`).join(', ')} per month. Both include a personal, single-use invite link for each student (the teacher approves every join), progress for each student, homework that ticks itself off, printable worksheets, monthly parent reports and a private lesson log. Details: ${SITE_URL}/teacher
 ` : ''}
 ## Family extras
 ${perks}

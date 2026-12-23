@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { signIn } from 'next-auth/react'
 import { Header } from '@/components/layout/Header'
 import { TEACHER_FEATURES } from '@/lib/billing/teacherPlan'
@@ -46,7 +46,7 @@ export function TeacherIntro({ signedIn, waiting = 0 }: { signedIn: boolean; wai
       </div>
       {waiting > 0 && (
         <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 mb-4 font-bold text-amber-900 text-sm text-center">
-          {waiting === 1 ? 'תלמיד אחד מחובר' : `${waiting} תלמידים מחוברים`} לקוד שלכם. הנתונים שמורים ויופיעו שוב כשהמנוי יהיה פעיל.
+          {waiting === 1 ? 'תלמיד אחד מחובר' : `${waiting} תלמידים מחוברים`} אליכם. הנתונים שמורים ויופיעו שוב כשהמנוי יהיה פעיל.
         </div>
       )}
       <FeatureList />
@@ -73,43 +73,6 @@ export function FeatureList() {
         </li>
       ))}
     </ul>
-  )
-}
-
-/** The student code with its two ways out: WhatsApp and copy. */
-export function CodeCard({ code, name, onRename }: { code: string; name: string; onRename: (n: string) => void }) {
-  const [copied, setCopied] = useState(false)
-  const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState(name)
-  const link = () => `${window.location.origin}/join/${code}`
-  const share = () => {
-    const text = `היי! כדי שנתרגל אנגלית גם בין השיעורים, הצטרפו אליי ב-Small Talk:\n${link()}\n\nקוד המורה: ${code}`
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
-  }
-  const copy = () => navigator.clipboard?.writeText(link()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800) }).catch(() => {})
-  return (
-    <section data-v="code" className="bg-gradient-to-l from-indigo-600 to-purple-600 text-white rounded-3xl p-5 shadow-lg">
-      <div className="flex items-center gap-2 text-sm font-bold">
-        {editing ? (
-          <form className="flex gap-2 flex-1" onSubmit={e => { e.preventDefault(); if (draft.trim()) onRename(draft.trim()); setEditing(false) }}>
-            <input autoFocus value={draft} onChange={e => setDraft(e.target.value)} maxLength={40} aria-label="השם שהמשפחות רואות" className="flex-1 min-w-0 rounded-lg px-2 py-1 text-gray-800" />
-            <button className="rounded-lg bg-white text-indigo-700 px-3 font-black cursor-pointer">שמירה</button>
-          </form>
-        ) : (
-          <><span>{name}</span><button onClick={() => setEditing(true)} className="underline cursor-pointer p-1">שינוי שם</button></>
-        )}
-      </div>
-      <div className="flex items-end justify-between gap-3 flex-wrap mt-1">
-        <div>
-          <div className="text-xs font-bold">הקוד שלכם לתלמידים</div>
-          <div className="font-display font-black text-4xl sm:text-5xl tracking-[0.18em] leading-tight" dir="ltr">{code}</div>
-        </div>
-        <div className="flex gap-2 w-full sm:w-auto">
-          <button data-v="share" onClick={share} className="flex-1 sm:flex-none bg-[#25D366] text-[#073b1c] font-black rounded-2xl px-4 py-3 cursor-pointer active:scale-95 transition-transform">שליחה בוואטסאפ</button>
-          <button onClick={copy} className="flex-1 sm:flex-none bg-white text-indigo-700 font-black rounded-2xl px-4 py-3 cursor-pointer active:scale-95 transition-transform">{copied ? '✓ הועתק' : 'העתקת קישור'}</button>
-        </div>
-      </div>
-    </section>
   )
 }
 

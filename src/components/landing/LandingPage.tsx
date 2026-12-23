@@ -507,7 +507,7 @@ export function LandingPage() {
                 <div>
                   <h2 className="lp-h font-extrabold text-[1.9rem] sm:text-4xl leading-tight">מלמדים אנגלית? יש לכם מקום משלכם.</h2>
                   <p className="mt-3 text-lg font-semibold text-[color:var(--ink-2)] leading-relaxed">
-                    התלמידים מתחברים אליכם עם קוד, ואתם רואים מה כל אחד תרגל בין השיעורים.
+                    כל תלמיד מתחבר אליכם עם קישור אישי שאתם מאשרים, ואתם רואים מה כל אחד תרגל בין השיעורים.
                   </p>
                   <ul className="mt-4 flex flex-col gap-2 font-bold text-[color:var(--ink-2)]">
                     <li><span className="lp-num font-extrabold text-2xl text-[color:var(--ink)]">{ils(TEACHER_MONTHLY)}</span> לחודש, והמשפחות של התלמידים מקבלות {CLASS_DISCOUNT_PERCENT}% הנחה</li>
