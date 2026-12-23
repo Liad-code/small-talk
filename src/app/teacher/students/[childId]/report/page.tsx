@@ -25,7 +25,7 @@ export default async function TeacherReportPage({ params, searchParams }: { para
   const name = member.child.displayName
   const nav = 'px-3 py-1.5 rounded-full bg-white border-2 border-gray-200 no-underline text-gray-600 text-sm font-bold'
   const days = r.activeDays.length === 1 ? 'יום תרגול אחד' : `${r.activeDays.length} ימי תרגול`
-  const summary = `סיכום החודש של ${name} ב-Small Talk:\n⭐ ${r.monthStars} כוכבים\n📅 ${days}\n📚 כרגע ב${r.current.he}`
+  const summary = `סיכום החודש של ${name} ב-Small Talk:\n⭐ ${r.monthStars} כוכבים\n📅 ${days}${r.streak > 1 ? ` (שיא של ${r.streak} ימים ברצף)` : ''}\n📚 כרגע ב${r.current.he}${r.topics.length ? `\n✏️ ${r.topics.length} נושאים תורגלו החודש` : ''}`
 
   return (
     <TeacherShell back={{ href: `/teacher/students/${member.child.id}`, label: `לדף של ${name}` }}>
@@ -33,7 +33,7 @@ export default async function TeacherReportPage({ params, searchParams }: { para
         <Link href={`?m=${shiftMonth(month, -1)}`} className={nav}>→ חודש קודם</Link>
         {month < thisMonth && <Link href={`?m=${shiftMonth(month, 1)}`} className={nav}>חודש הבא ←</Link>}
       </div>
-      <ReportTools summary={summary}>
+      <ReportTools summary={summary} fileName={`Small Talk - ${name} - ${month}.pdf`}>
         <MonthReportArticle child={member.child} month={month} r={r}>
           <div id="teacher-word" />
         </MonthReportArticle>

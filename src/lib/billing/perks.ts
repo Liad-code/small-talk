@@ -18,7 +18,7 @@ export const PERKS: Perk[] = [
   { id: 'cloud_progress', minTier: 0, icon: '☁️', titleHe: 'פרופיל לכל ילד', descHe: 'כל ילד מתקדם בקצב שלו, וההתקדמות נשמרת בכל מכשיר' },
   { id: 'sibling_challenge', minTier: 1, icon: '🏆', titleHe: 'אתגר האחים השבועי', descHe: 'לוח משפחתי: מי אסף הכי הרבה כוכבים השבוע? עם חגיגה למנצח/ת' },
   { id: 'family_goal', minTier: 1, icon: '🎯', titleHe: 'יעד משפחתי', descHe: 'מציבים יעד כוכבים שבועי משותף ומתקדמים אליו יחד' },
-  { id: 'monthly_report', minTier: 2, icon: '📄', titleHe: 'דוח חודשי להורים', descHe: 'דוח מעוצב לכל ילד: מה למד, כמה כוכבים, ימי פעילות והמלצות לתרגול בבית' },
+  { id: 'monthly_report', minTier: 2, icon: '📄', titleHe: 'דוח חודשי להורים', descHe: 'דוח PDF לכל ילד: מה תרגל, ימי תרגול, השוואה לחודש הקודם והמלצות לבית' },
   { id: 'certificates', minTier: 2, icon: '🎓', titleHe: 'תעודות הישג', descHe: 'תעודה אישית עם שם הילד להדפסה, על כל הישג בכל שלב' },
   { id: 'early_access', minTier: 2, icon: '✨', titleHe: 'גישה מוקדמת', descHe: 'סצנות ומשחקים חדשים — לפני כולם' },
   { id: 'personal_support', minTier: 2, icon: '💬', titleHe: 'תמיכה אישית', descHe: 'קו ישיר לשאלות, עם מענה מועדף' },

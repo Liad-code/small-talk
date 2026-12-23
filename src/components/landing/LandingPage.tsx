@@ -366,7 +366,7 @@ export function LandingPage() {
                 {([
                   { icon: '📊', t: 'התקדמות לכל ילד', b: 'כמה כוכבים אסף, באיזה שלב הוא נמצא ומתי תרגל לאחרונה.', perk: 'cloud_progress' },
                   { icon: '🏆', t: 'אתגר אחים שבועי ויעד משפחתי', b: 'מי אסף הכי הרבה כוכבים השבוע? ויעד משותף שכל הבית רץ אליו.', perk: 'sibling_challenge' },
-                  { icon: '📄', t: 'דוח חודשי לכל ילד', b: 'ימי תרגול, כוכבים בכל שלב והמלצות לתרגול בבית. מוכן להדפסה.', perk: 'monthly_report' },
+                  { icon: '📄', t: 'דוח חודשי לכל ילד', b: 'קובץ PDF: מה תרגל, ימי תרגול, השוואה לחודש הקודם והמלצות לבית.', perk: 'monthly_report' },
                   { icon: '🎓', t: 'תעודות הישג', b: 'תעודה אישית עם שם הילד על כל הישג. להדפיס ולתלות על המקרר.', perk: 'certificates' },
                 ] as { icon: string; t: string; b: string; perk: PerkId }[]).map((f, i) => (
                   <Reveal as="li" key={f.t} delay={i * 80} className="flex gap-4 items-start rounded-3xl bg-white p-4 sm:p-5 ring-1 ring-[color:var(--line)]">

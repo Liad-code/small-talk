@@ -1,69 +1,157 @@
 import type { ReactNode } from 'react'
 import { Mascot } from '@/components/ui/Mascot'
 import { STEPS, type monthReport } from '@/lib/family'
+import { israelDay } from '@/lib/stars'
 
 const MONTHS_HE = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
+export const monthName = (month: string) => { const [y, m] = month.split('-').map(Number); return `${MONTHS_HE[m - 1]} ${y}` }
 export const shiftMonth = (month: string, n: number) => {
   const [y, m] = month.split('-').map(Number)
   const d = new Date(Date.UTC(y, m - 1 + n, 1))
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
-/** The printable monthly report — used by parents (₪69 family perk) and by teachers for their students. */
+type Report = Awaited<ReturnType<typeof monthReport>>
+
+/** One sentence a parent reads first. */
+export function headline(name: string, r: Report): string {
+  const d = r.activeDays.length
+  if (d === 0) return r.prev.days > 0
+    ? `החודש ${name} עוד לא תרגל/ה (בחודש הקודם: ${r.prev.days} ימים). כמה דקות ביום יחזירו את הקצב.`
+    : `החודש עוד לא היה תרגול. זה זמן מצוין להתחיל — 10 דקות ביום עושות הבדל.`
+  const days = d === 1 ? 'יום אחד' : `${d} ימים`
+  let s = `${name} תרגל/ה ${days} ואסף/ה ${r.monthStars} כוכבים`
+  const diff = r.monthStars - r.prev.stars
+  if (r.prev.stars > 0) s += diff > 0 ? ` — ${diff} יותר מהחודש הקודם` : diff < 0 ? ` (בחודש הקודם: ${r.prev.stars})` : ' — בדיוק כמו בחודש הקודם'
+  s += '.'
+  const fresh = r.topics.filter(t => t.isNew).length
+  if (fresh > 0) s += ` ${fresh === 1 ? 'נושא חדש אחד נפתח' : `${fresh} נושאים חדשים נפתחו`} החודש.`
+  return r.prev.stars > 0 && diff > 0 ? `${s} 🎉` : s
+}
+
+function Delta({ now, before }: { now: number; before: number }) {
+  if (!before) return <div className="text-[11px] font-bold text-gray-400">&nbsp;</div>
+  const d = now - before
+  if (d === 0) return <div className="text-[11px] font-bold text-gray-400">כמו בחודש הקודם</div>
+  return <div className={`text-[11px] font-black ${d > 0 ? 'text-green-600' : 'text-gray-400'}`}>{d > 0 ? `▲ ${d}` : `▼ ${-d}`} מהחודש הקודם</div>
+}
+
+function Tile({ value, label, tone, children }: { value: ReactNode; label: string; tone: string; children?: ReactNode }) {
+  return (
+    <div className={`rounded-2xl p-3 text-center ${tone}`}>
+      <div className="font-display font-black text-3xl leading-tight">{value}</div>
+      <div className="text-xs font-bold text-gray-600">{label}</div>
+      {children}
+    </div>
+  )
+}
+
+const H2 = ({ children }: { children: ReactNode }) => <h2 className="font-display font-bold text-lg text-gray-800 mb-2">{children}</h2>
+
+/** The monthly report — parents (₪49+ family perk) and teachers for their students. Built to fit one A4 page. */
 export function MonthReportArticle({ child, month, r, children }: {
   child: { displayName: string; avatar: string }
   month: string
-  r: Awaited<ReturnType<typeof monthReport>>
+  r: Report
   children?: ReactNode
 }) {
-  const [y, m] = month.split('-').map(Number)
-  const maxStep = Math.max(1, ...Object.values(r.perStep))
+  const running = month === israelDay().slice(0, 7)
+  const shown = r.topics.slice(0, 8)
+  const hidden = r.topics.length - shown.length
+  const certPct = r.nextCert ? Math.round((r.curStars / r.nextCert.stars) * 100) : 100
+
   return (
-    <article className="print-page bg-white rounded-3xl shadow-lg p-6 sm:p-8">
-      <header className="flex items-center gap-4 border-b-4 border-purple-100 pb-4 mb-5">
-        <div className="shrink-0"><Mascot size={64} /></div>
-        <div className="flex-1">
-          <div className="text-xs font-black text-purple-400 tracking-wide">Small Talk · דוח חודשי</div>
-          <h1 className="font-display text-3xl font-bold text-gray-800">{child.avatar} {child.displayName}</h1>
-          <div className="font-bold text-gray-500">{MONTHS_HE[m - 1]} {y}</div>
+    <article id="month-report" className="print-page bg-white rounded-3xl shadow-lg p-6 w-full max-w-[794px] mx-auto" dir="rtl">
+      <header className="flex items-center gap-4 border-b-4 border-purple-100 pb-4 mb-4">
+        <div className="shrink-0"><Mascot size={60} /></div>
+        <div className="flex-1 min-w-0">
+          <div className="text-xs font-black text-purple-400 tracking-wide">Small Talk · דוח חודשי להורים</div>
+          <h1 className="font-display text-3xl font-bold text-gray-800 truncate">{child.avatar} {child.displayName}</h1>
+          <div className="font-bold text-gray-500">{monthName(month)}{running && <span className="text-xs text-gray-400"> · נכון ל-{Number(israelDay().slice(8))} בחודש</span>}</div>
         </div>
       </header>
 
-      <section className="grid grid-cols-3 gap-3 mb-6 text-center">
-        <div className="bg-yellow-50 rounded-2xl p-3"><div className="font-display font-black text-3xl text-yellow-600">{r.monthStars}</div><div className="text-xs font-bold text-gray-500">כוכבים החודש</div></div>
-        <div className="bg-green-50 rounded-2xl p-3"><div className="font-display font-black text-3xl text-green-600">{r.activeDays.length}</div><div className="text-xs font-bold text-gray-500">ימי תרגול</div></div>
-        <div className="bg-purple-50 rounded-2xl p-3"><div className="font-display font-black text-3xl text-purple-600">{r.current.emoji}</div><div className="text-xs font-bold text-gray-500">כרגע ב{r.current.he}</div></div>
+      <p className="bg-purple-50 rounded-2xl px-4 py-3 font-bold text-purple-900 mb-4 leading-relaxed">{headline(child.displayName, r)}</p>
+
+      <section className="rp-kpi mb-5">
+        <Tile value={r.activeDays.length} label="ימי תרגול" tone="bg-green-50 text-green-700"><Delta now={r.activeDays.length} before={r.prev.days} /></Tile>
+        <Tile value={r.monthStars} label="כוכבים" tone="bg-yellow-50 text-yellow-600"><Delta now={r.monthStars} before={r.prev.stars} /></Tile>
+        <Tile value={r.streak} label="ימים ברצף (שיא)" tone="bg-orange-50 text-orange-600"><div className="text-[11px]">&nbsp;</div></Tile>
+        <Tile value={r.topics.length} label="נושאים שתורגלו" tone="bg-blue-50 text-blue-600"><div className="text-[11px]">&nbsp;</div></Tile>
       </section>
 
-      <section className="mb-6">
-        <h2 className="font-display font-bold text-lg text-gray-700 mb-2">📅 ימי תרגול</h2>
-        <div className="grid grid-cols-7 gap-1.5" dir="ltr">
-          {Array.from({ length: r.lastDay }, (_, i) => i + 1).map(d => (
-            <div key={d} className={`aspect-square rounded-lg flex items-center justify-center text-xs font-black ${r.activeDays.includes(d) ? 'bg-green-400 text-white' : 'bg-gray-100 text-gray-300'}`}>{d}</div>
-          ))}
-        </div>
-        {r.best && r.best.stars > 0 && <p className="text-xs font-bold text-gray-400 mt-2">היום הכי חזק: {Number(r.best.day.slice(8))} ב{MONTHS_HE[m - 1]} — {r.best.stars} כוכבים</p>}
+      <div className="rp-cols mb-5">
+        <section>
+          <H2>📅 ימי התרגול</H2>
+          <div className="grid grid-cols-7 gap-1">
+            {['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'].map(d => <div key={d} className="text-center text-[10px] font-black text-gray-400">{d}</div>)}
+            {Array.from({ length: new Date(`${month}-01T00:00:00Z`).getUTCDay() }, (_, i) => <div key={`e${i}`} />)}
+            {Array.from({ length: r.lastDay }, (_, i) => i + 1).map(d => (
+              <div key={d} className={`h-7 rounded-md flex items-center justify-center text-[11px] font-black ${r.activeDays.includes(d) ? 'bg-green-400 text-white' : 'bg-gray-100 text-gray-300'}`}>{d}</div>
+            ))}
+          </div>
+          {r.best && r.best.stars > 0 && <p className="text-xs font-bold text-gray-500 mt-2">היום הכי חזק: {Number(r.best.day.slice(8))} בחודש — {r.best.stars} כוכבים</p>}
+        </section>
+
+        <section>
+          <H2>🧭 איפה אנחנו</H2>
+          <div className="rounded-2xl border-2 border-purple-100 p-3 mb-2">
+            <div className="font-black text-gray-800">{r.current.emoji} כרגע ב{r.current.he}</div>
+            <div className="text-xs font-bold text-gray-500 mb-2">{r.curStars} כוכבים בשלב הזה{r.certNow && <> · תעודת {r.certNow.he} {r.certNow.emoji}</>}</div>
+            {r.nextCert ? <>
+              <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-purple-400 to-indigo-500 rounded-full" style={{ width: `${certPct}%` }} /></div>
+              <div className="text-xs font-bold text-gray-500 mt-1">עוד {r.nextCert.stars - r.curStars} כוכבים לתעודת {r.nextCert.he} {r.nextCert.emoji}</div>
+            </> : <div className="text-xs font-black text-yellow-600">כל התעודות בשלב הזה הושגו 🏆</div>}
+          </div>
+          <div className="flex gap-1">
+            {STEPS.map(s => {
+              const total = r.perStep[s.id], now = r.monthByStep[s.id]
+              return (
+                <div key={s.id} className={`flex-1 rounded-lg text-center py-1 ${s.id === r.current.id ? 'bg-purple-100' : total > 0 ? 'bg-gray-50' : 'bg-white border border-dashed border-gray-200'}`}>
+                  <div className="text-sm leading-none">{s.emoji}</div>
+                  <div className="text-[10px] font-black text-gray-600">{s.title.replace('Step ', 'שלב ')}</div>
+                  <div className="text-[10px] font-bold text-purple-700">{total}⭐</div>
+                  {now > 0 && <div className="text-[9px] font-black text-green-600" dir="ltr">+{now}</div>}
+                </div>
+              )
+            })}
+          </div>
+          <p className="text-[10px] font-bold text-gray-400 mt-1">⭐ = סך הכוכבים בכל שלב · ירוק = נוסף החודש</p>
+        </section>
+      </div>
+
+      <section className="mb-5">
+        <H2>📚 מה תרגלנו החודש</H2>
+        {shown.length === 0
+          ? <p className="text-sm font-bold text-gray-400">{r.monthStars > 0 ? 'התרגול החודש היה בנושאי הלימוד הכלליים.' : 'עוד אין תרגילים בחודש הזה.'}</p>
+          : <div className="rp-topics">
+              {shown.map(t => (
+                <div key={t.path} className="flex items-center gap-2 text-sm">
+                  <span className="text-lg leading-none shrink-0">{t.emoji}</span>
+                  <span className="flex-1 min-w-0 truncate font-bold text-gray-800">{t.he} <span className="text-gray-400 font-bold text-xs" dir="ltr">{t.en}</span></span>
+                  {t.isNew && <span className="shrink-0 text-[10px] font-black bg-green-100 text-green-700 rounded-full px-1.5">חדש</span>}
+                  <span className="shrink-0 text-[10px] font-black text-gray-400">שלב {t.step}</span>
+                  <span className="shrink-0 w-9 text-left text-xs font-black text-yellow-600">{t.stars}⭐</span>
+                </div>
+              ))}
+            </div>}
+        {hidden > 0 && <p className="text-xs font-bold text-gray-400 mt-1.5">ועוד {hidden} נושאים נוספים</p>}
       </section>
 
-      <section className="mb-6">
-        <h2 className="font-display font-bold text-lg text-gray-700 mb-2">⭐ כוכבים בכל שלב (סה״כ)</h2>
-        <div className="flex flex-col gap-1.5">
-          {STEPS.map(s => (
-            <div key={s.id} className="flex items-center gap-2 text-sm font-bold">
-              <span className="w-24 text-gray-600">{s.emoji} {s.he}</span>
-              <div className="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-l from-purple-400 to-indigo-500 rounded-full" style={{ width: `${(r.perStep[s.id] / maxStep) * 100}%` }} />
-              </div>
-              <span className="w-10 text-left text-purple-700">{r.perStep[s.id]}</span>
-            </div>
-          ))}
-        </div>
-        {r.levelsDone > 0 && <p className="text-xs font-bold text-gray-400 mt-2">+ {r.levelsDone} רמות בנושאי הלימוד הכלליים</p>}
-      </section>
+      {r.teacher && (r.teacher.homeworkGiven > 0 || r.teacher.homeworkDone > 0 || r.teacher.worksheetsDone > 0) && (
+        <section className="mb-5 rounded-2xl border-2 border-amber-100 p-3">
+          <H2>👩‍🏫 שיעורי בית מהמורה · {r.teacher.className}</H2>
+          <div className="flex gap-x-6 gap-y-1 text-sm font-bold text-gray-700 flex-wrap [&>span]:whitespace-nowrap">
+            {r.teacher.homeworkGiven > 0 && <span>📝 {r.teacher.homeworkDone} מתוך {r.teacher.homeworkGiven} משימות הושלמו</span>}
+            {r.teacher.homeworkGiven === 0 && r.teacher.homeworkDone > 0 && <span>📝 {r.teacher.homeworkDone} משימות הושלמו</span>}
+            {r.teacher.worksheetsDone > 0 && <span>📄 {r.teacher.worksheetsDone} דפי עבודה · ציון ממוצע {r.teacher.worksheetAvg}%</span>}
+          </div>
+        </section>
+      )}
 
       <section className="bg-blue-50 rounded-2xl p-4">
-        <h2 className="font-display font-bold text-lg text-blue-800 mb-2">💡 המלצות לבית</h2>
-        <ul className="flex flex-col gap-2 text-sm font-bold text-blue-900 list-disc pr-5">
+        <H2>💡 מה אפשר לעשות בבית</H2>
+        <ul className="flex flex-col gap-1.5 text-sm font-bold text-blue-900 list-disc pr-5">
           {r.tips.map(t => <li key={t}>{t}</li>)}
         </ul>
       </section>

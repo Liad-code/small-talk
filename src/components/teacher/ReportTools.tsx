@@ -1,9 +1,10 @@
 'use client'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { ReportPdfButton } from '@/components/perks/ReportPdfButton'
 
 /** The teacher's personal words (printed inside the report, not saved) + print and WhatsApp. */
-export function ReportTools({ summary, children }: { summary: string; children: ReactNode }) {
+export function ReportTools({ summary, fileName, children }: { summary: string; fileName: string; children: ReactNode }) {
   const [word, setWord] = useState('')
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   useEffect(() => { setSlot(document.getElementById('teacher-word')) }, [])
@@ -17,7 +18,7 @@ export function ReportTools({ summary, children }: { summary: string; children: 
           <textarea value={word} onChange={e => setWord(e.target.value)} maxLength={600} rows={2} placeholder="למשל: החודש ראיתי קפיצה גדולה בקריאה. נמשיך עם צלילים ארוכים." className="block w-full mt-1.5 border-2 border-gray-200 rounded-2xl px-3 py-2 font-bold text-gray-700 focus:outline-none focus:border-primary" />
         </label>
         <div className="grid grid-cols-2 gap-2 mt-3">
-          <button onClick={() => window.print()} className="bg-primary text-white font-black rounded-2xl py-3 cursor-pointer active:scale-95 transition-transform">הדפסה או PDF</button>
+          <ReportPdfButton fileName={fileName} label="📄 PDF להורים" className="w-full bg-primary text-white font-black rounded-2xl py-3 cursor-pointer active:scale-95 transition-transform disabled:opacity-60" />
           <button onClick={share} className="bg-[#25D366] text-[#073b1c] font-black rounded-2xl py-3 cursor-pointer active:scale-95 transition-transform">סיכום בוואטסאפ</button>
         </div>
       </div>
