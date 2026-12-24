@@ -18,15 +18,23 @@ export async function GET(req: Request, { params }: { params: { childId: string 
   return student ? NextResponse.json({ student }) : NextResponse.json({ error: 'not_found' }, { status: 404 })
 }
 
-/** The teacher's own group label for the student (e.g. the lesson's day and hour). */
+const phone = z.string().trim().max(20).regex(/^\+?[\d\s-]*$/).refine(v => { const n = v.replace(/\D/g, '').length; return n === 0 || (n >= 9 && n <= 15) }).nullable()
+
+/** The teacher's own details for the student: group label (e.g. the lesson's day and hour) and phone numbers. */
 export async function PATCH(req: Request, { params }: { params: { childId: string } }) {
   const g = await teacherGuard(req)
   if ('res' in g) return g.res
-  const body = z.object({ groupName: z.string().trim().max(30).nullable() }).safeParse(await req.json().catch(() => null))
+  const body = z.object({
+    groupName: z.string().trim().max(30).nullable().optional(),
+    studentPhone: phone.optional(),
+    parentPhone: phone.optional(),
+  }).safeParse(await req.json().catch(() => null))
   if (!body.success) return NextResponse.json({ error: 'invalid' }, { status: 400 })
   const m = await memberOf(g.teacherId, params.childId)
   if (!m) return NextResponse.json({ error: 'not_found' }, { status: 404 })
-  await db.classMember.update({ where: { id: m.id }, data: { groupName: body.data.groupName || null } })
+  const data: { groupName?: string | null; studentPhone?: string | null; parentPhone?: string | null } = {}
+  for (const k of ['groupName', 'studentPhone', 'parentPhone'] as const) if (body.data[k] !== undefined) data[k] = body.data[k] || null
+  await db.classMember.update({ where: { id: m.id }, data })
   return NextResponse.json({ ok: true })
 }
 

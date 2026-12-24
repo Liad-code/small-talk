@@ -10,6 +10,23 @@ const json = { 'content-type': 'application/json' }
 const card = 'bg-white border-2 border-purple-100 rounded-3xl p-4 sm:p-5 mb-4'
 const h2 = 'font-display font-bold text-xl text-gray-800'
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳']
+const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
+
+/** An Israeli or international number → the digits wa.me wants (972…). */
+function waNumber(phone: string | null): string | null {
+  const d = (phone ?? '').replace(/\D/g, '')
+  if (d.length < 9) return null
+  return d.startsWith('0') ? `972${d.slice(1)}` : d
+}
+
+/** The monthly WhatsApp summary: stars and topics practised this month — nothing else. */
+function monthMessage(s: StudentDetail): string {
+  const m = MONTHS[Number(s.month.month.slice(5)) - 1]
+  const topics = s.month.topics.length
+    ? s.month.topics.map(t => `• ${t.he} (${t.en})`).join('\n')
+    : 'עוד לא תורגלו נושאים החודש'
+  return `סיכום חודש ${m} של ${s.displayName} ב-Small Talk 🦉\n\n⭐ מספר כוכבים: ${s.month.stars}\n\n📚 נושאים שתורגלו החודש:\n${topics}`
+}
 
 export default function StudentPage({ params }: { params: { childId: string } }) {
   const router = useRouter()
@@ -21,6 +38,8 @@ export default function StudentPage({ params }: { params: { childId: string } })
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [allRecent, setAllRecent] = useState(false)
   const [error, setError] = useState(false)
+  const [phones, setPhones] = useState<{ studentPhone: string; parentPhone: string } | null>(null)
+  const [sendTo, setSendTo] = useState(false)
   const url = `/api/teacher/class/members/${encodeURIComponent(params.childId)}`
 
   const load = useCallback(async () => {
@@ -40,6 +59,9 @@ export default function StudentPage({ params }: { params: { childId: string } })
   }
   async function addNote() {
     if (await call('/api/teacher/notes', { method: 'POST', headers: json, body: JSON.stringify({ childId: params.childId, text: note }) })) { setNote(''); load() }
+  }
+  async function savePhones() {
+    if (phones && await call(url, { method: 'PATCH', headers: json, body: JSON.stringify(phones) })) { setPhones(null); load() }
   }
   async function saveGroup() {
     if (await call(url, { method: 'PATCH', headers: json, body: JSON.stringify({ groupName: groupDraft }) })) { setGroupDraft(null); load() }
@@ -79,8 +101,49 @@ export default function StudentPage({ params }: { params: { childId: string } })
 
       <div className="grid grid-cols-2 gap-2 mb-4">
         <Link data-v="assign" href={`/teacher/homework?student=${s.id}`} className="bg-primary text-white font-black text-center rounded-2xl py-3.5 no-underline active:scale-95 transition-transform">📝 שיעורי בית</Link>
-        <Link data-v="report" href={`/teacher/students/${s.id}/report`} className="bg-white border-2 border-purple-200 text-primary font-black text-center rounded-2xl py-3.5 no-underline active:scale-95 transition-transform">📄 דוח להורים</Link>
+        <button data-v="report" onClick={() => setSendTo(v => !v)} aria-expanded={sendTo} className="bg-[#25D366] text-[#073b1c] font-black text-center rounded-2xl py-3.5 cursor-pointer active:scale-95 transition-transform">📲 דוח חודשי בוואטסאפ</button>
       </div>
+
+      {sendTo && (
+        <section className={card} data-v="send-report">
+          <h2 className={`${h2} mb-1`}>למי לשלוח את הדוח החודשי?</h2>
+          <p className="text-sm font-bold text-gray-500 mb-3">⭐ {s.month.stars} כוכבים · 📚 {s.month.topics.length} נושאים החודש</p>
+          <div className="grid grid-cols-2 gap-2">
+            {([['studentPhone', '🧑‍🎓 לתלמיד'], ['parentPhone', '👪 להורה']] as const).map(([k, label]) => {
+              const n = waNumber(s[k])
+              return n
+                ? <a key={k} data-v={`send-${k}`} href={`https://wa.me/${n}?text=${encodeURIComponent(monthMessage(s))}`} target="_blank" rel="noopener noreferrer" onClick={() => setSendTo(false)} className="bg-[#25D366] text-[#073b1c] font-black text-center rounded-2xl py-3 no-underline active:scale-95 transition-transform">{label}</a>
+                : <button key={k} data-v={`send-${k}`} onClick={() => { setSendTo(false); setPhones({ studentPhone: s.studentPhone ?? '', parentPhone: s.parentPhone ?? '' }) }} className="bg-gray-100 text-gray-500 font-black rounded-2xl py-3 cursor-pointer">{label}<span className="block text-xs">אין מספר — להוספה</span></button>
+            })}
+          </div>
+        </section>
+      )}
+
+      <section className={card} data-v="phones">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className={h2}>טלפונים</h2>
+          {!phones && <button onClick={() => setPhones({ studentPhone: s.studentPhone ?? '', parentPhone: s.parentPhone ?? '' })} className="text-sm font-black text-primary cursor-pointer">{s.studentPhone || s.parentPhone ? 'עריכה' : '+ הוספה'}</button>}
+        </div>
+        {phones ? (
+          <form className="flex flex-col gap-2 mt-2" onSubmit={e => { e.preventDefault(); savePhones() }}>
+            {([['studentPhone', 'טלפון של התלמיד'], ['parentPhone', 'טלפון של ההורה']] as const).map(([k, label]) => (
+              <label key={k} className="font-bold text-gray-700 text-sm">{label}
+                <input data-v={`in-${k}`} type="tel" inputMode="tel" dir="ltr" value={phones[k]} onChange={e => setPhones({ ...phones, [k]: e.target.value })} maxLength={20} placeholder="050-1234567" className="block w-full mt-1 border-2 border-purple-200 rounded-xl px-3 py-2 font-bold text-right" />
+              </label>
+            ))}
+            <div className="flex gap-2">
+              <button data-v="save-phones" disabled={busy} className="flex-1 bg-primary text-white font-black rounded-xl py-2.5 cursor-pointer">שמירה</button>
+              <button type="button" onClick={() => setPhones(null)} className="px-4 font-bold text-gray-500 cursor-pointer">ביטול</button>
+            </div>
+            <p className="text-xs font-bold text-gray-400">המספרים נשמרים רק אצלכם, לשליחת הדוח החודשי בוואטסאפ.</p>
+          </form>
+        ) : (
+          <dl className="grid grid-cols-2 gap-2 mt-2 text-sm">
+            <div><dt className="font-bold text-gray-500">תלמיד</dt><dd className="font-black text-gray-800" dir="ltr" style={{ textAlign: 'right' }}>{s.studentPhone || '—'}</dd></div>
+            <div><dt className="font-bold text-gray-500">הורה</dt><dd className="font-black text-gray-800" dir="ltr" style={{ textAlign: 'right' }}>{s.parentPhone || '—'}</dd></div>
+          </dl>
+        )}
+      </section>
 
       <section className={card} data-v="activity">
         <h2 className={h2}>שבועיים אחרונים</h2>

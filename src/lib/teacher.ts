@@ -129,6 +129,9 @@ export async function studentDetail(teacherId: string, childId: string) {
   return {
     ...m.child,
     groupName: m.groupName,
+    studentPhone: m.studentPhone,
+    parentPhone: m.parentPhone,
+    month: await monthSummary(childId),
     groups: groups.map(g => g.groupName!),
     joinedAt: m.joinedAt,
     lastActive: p.lastActive,
@@ -141,6 +144,22 @@ export async function studentDetail(teacherId: string, childId: string) {
     worksheets: worksheets.map(w => ({ id: w.id, topicId: w.topicId, kind: w.kind, createdAt: w.createdAt, doneAt: w.doneAt, score: w.score, total: w.total })),
   }
 }
+/** This month so far (Israel dates): stars and the topics practised — the monthly WhatsApp summary. */
+export async function monthSummary(childId: string) {
+  const today = israelDay()
+  const from = dayToDate(`${today.slice(0, 7)}-01`)
+  const [stars, rows] = await Promise.all([
+    db.starDay.aggregate({ where: { childProfileId: childId, day: { gte: from } }, _sum: { stars: true } }),
+    db.exerciseDay.groupBy({ by: ['path'], where: { childProfileId: childId, day: { gte: from } }, _sum: { stars: true } }),
+  ])
+  const topics = rows
+    .map(r => ({ ex: exerciseByPath(r.path), stars: r._sum.stars ?? 0 }))
+    .filter((t): t is { ex: NonNullable<typeof t.ex>; stars: number } => !!t.ex)
+    .sort((a, b) => b.stars - a.stars)
+    .map(t => ({ he: t.ex.he, en: t.ex.en, step: t.ex.step }))
+  return { month: today.slice(0, 7), stars: stars._sum.stars ?? 0, topics }
+}
+
 export type StudentDetail = NonNullable<Awaited<ReturnType<typeof studentDetail>>>
 
 export async function assignHomework(teacherId: string, input: { childIds: string[]; paths: string[]; target: number; dueDay: string | null; note: string | null }) {

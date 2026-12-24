@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { KINDS, kindById, kindsFor, STEPS, TOPICS, type Kind, type Topic } from '@/data/teacher/worksheetTopics'
 import { buildSheet, type Sheet } from '@/lib/worksheetSheet'
-import { WorksheetSolver } from '@/components/worksheet/Solver'
 
 interface StudentPick { id: string; displayName: string; avatar: string }
 const json = { 'content-type': 'application/json' }
@@ -19,7 +18,6 @@ export function Worksheets() {
   const k = kindById(kind)!
   const [seed, setSeed] = useState(1)
   useEffect(() => setSeed(newSeed()), [])
-  const [mode, setMode] = useState<'print' | 'solve'>('print')
   const sheet = useMemo(() => buildSheet(topic, kind, seed), [topic, kind, seed])
 
   const chip = (on: boolean) => `rounded-2xl border-2 py-2.5 px-1 cursor-pointer active:scale-95 transition ${on ? 'bg-indigo-50 border-primary' : 'bg-white border-gray-200'}`
@@ -28,7 +26,7 @@ export function Worksheets() {
     <>
       <div className="no-print">
         <h1 className="font-display text-3xl font-bold text-gray-800 mb-1">דפי עבודה</h1>
-        <p className="font-bold text-gray-500 mb-4">בוחרים שלב ונושא. מדפיסים, או שולחים לתלמיד שפותר על המסך, ואתם רואים את התוצאה.</p>
+        <p className="font-bold text-gray-500 mb-4">בוחרים שלב ונושא. מדפיסים, או שולחים לתלמיד שפותר במערכת, ואתם רואים את התוצאה.</p>
 
         <div className="font-black text-gray-800 mb-1.5">שלב</div>
         <div className="grid grid-cols-7 gap-1.5 mb-4" data-v="steps">
@@ -54,23 +52,13 @@ export function Worksheets() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 mb-2">
-          <button data-v="print" onClick={() => { setMode('print'); setTimeout(() => window.print(), 50) }} className="bg-primary text-white font-black rounded-2xl py-3 cursor-pointer active:scale-95 transition-transform">🖨️ הדפסה או PDF</button>
+          <button data-v="print" onClick={() => window.print()} className="bg-primary text-white font-black rounded-2xl py-3 cursor-pointer active:scale-95 transition-transform">🖨️ הדפסה או PDF</button>
           <button data-v="new" onClick={() => setSeed(newSeed())} className="bg-white border-2 border-purple-200 text-primary font-black rounded-2xl py-3 cursor-pointer active:scale-95 transition-transform">🎲 גרסה חדשה</button>
         </div>
         <SendToStudents topic={topic} kind={kind} seed={seed} />
-        <div className="flex gap-1.5 bg-white border-2 border-purple-100 rounded-2xl p-1 my-4 w-fit" role="tablist" aria-label="תצוגה">
-          {([['print', '📄 דף להדפסה'], ['solve', '👆 פתרון על המסך']] as const).map(([m, label]) => (
-            <button key={m} data-v={`mode-${m}`} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={`rounded-xl px-4 py-2 font-black text-sm cursor-pointer ${mode === m ? 'bg-primary text-white' : 'text-gray-600'}`}>{label}</button>
-          ))}
-        </div>
       </div>
 
-      {mode === 'solve' ? (
-        <div className="no-print">
-          <WorksheetSolver key={`${topic.id}-${kind}-${seed}`} topic={topic} kind={kind} seed={seed} />
-        </div>
-      ) : (
-        <article data-v="sheet" className="print-page bg-white rounded-2xl shadow-lg p-5 sm:p-9 text-gray-900 print:p-0" dir="ltr">
+        <article data-v="sheet" className="mt-4 print-page bg-white rounded-2xl shadow-lg p-5 sm:p-9 text-gray-900 print:p-0" dir="ltr">
           <div className="flex justify-between gap-4 text-sm font-bold border-b-2 border-gray-900 pb-3 mb-4">
             <span>Name: ____________________</span><span>Date: __________</span>
           </div>
@@ -80,7 +68,6 @@ export function Worksheets() {
           <PrintSheet sheet={sheet} />
           <p className="text-xs font-bold text-gray-500 mt-8 text-center">small-talk.online</p>
         </article>
-      )}
     </>
   )
 }

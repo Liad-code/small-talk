@@ -516,7 +516,7 @@ export function LandingPage() {
                   <Link href="/teacher" className="lp-btn lp-btn-md mt-5 inline-flex">למנוי המורים</Link>
                 </div>
                 <ul className="flex flex-col gap-3 font-bold text-[color:var(--ink)]">
-                  {['שיעורי בית שמסומנים לבד כשהתלמיד מסיים', 'דף אישי לכל תלמיד ויומן שיעורים פרטי', 'דפי עבודה מוכנים להדפסה', 'דוח חודשי להורים, עם מילה אישית מכם'].map(t => (
+                  {['שיעורי בית שמסומנים לבד כשהתלמיד מסיים', 'דף אישי לכל תלמיד ויומן שיעורים פרטי', 'דפי עבודה מוכנים להדפסה', 'סיכום חודשי בוואטסאפ לתלמיד או להורה'].map(t => (
                     <li key={t} className="flex gap-2.5 items-start"><span aria-hidden="true" className="text-emerald-700">✓</span>{t}</li>
                   ))}
                 </ul>

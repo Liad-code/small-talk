@@ -199,6 +199,8 @@ model ClassMember {
   childProfileId String   @unique // a child is in at most one class
   joinedAt       DateTime @default(now())
   groupName      String?  // the teacher's own label, e.g. "יום ג׳ 16:00"
+  studentPhone   String?  // typed by the teacher, only for sending the monthly WhatsApp summary
+  parentPhone    String?
 
   classroom Classroom    @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   child     ChildProfile @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
