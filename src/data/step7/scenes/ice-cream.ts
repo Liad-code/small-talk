@@ -46,6 +46,7 @@ const FLAVOURS = [
   { v: 'salted caramel', icon: '🍮', he: 'קרמל מלוח' },
   { v: 'passion fruit', icon: '🌺', he: 'פסיפלורה' },
   { v: 'mango', icon: '🥭', he: 'מנגו' },
+  { v: 'cookie dough', icon: '🍪', he: 'בצק עוגיות' },
 ]
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 /** The flavours as "pick several" items (Order / Build / role swap and the story). */

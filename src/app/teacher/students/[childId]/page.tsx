@@ -23,7 +23,7 @@ function waNumber(phone: string | null): string | null {
 function monthMessage(s: StudentDetail): string {
   const m = MONTHS[Number(s.month.month.slice(5)) - 1]
   const topics = s.month.topics.length
-    ? s.month.topics.map(t => `• ${t.he} (${t.en})`).join('\n')
+    ? s.month.topics.map(t => `• ${t}`).join('\n')
     : 'עוד לא תורגלו נושאים החודש'
   return `סיכום חודש ${m} של ${s.displayName} ב-Small Talk 🦉\n\n⭐ מספר כוכבים: ${s.month.stars}\n\n📚 נושאים שתורגלו החודש:\n${topics}`
 }

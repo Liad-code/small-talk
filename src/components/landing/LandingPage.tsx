@@ -308,7 +308,7 @@ export function LandingPage() {
                   כאן הם מתחילים <span className="text-[#7DD3FC]">לדבר.</span>
                 </h2>
                 <p className="mt-4 text-lg font-semibold text-white/75 leading-relaxed max-w-xl">
-                  10 סצנות מהחיים, עם דמויות שמדברות בקולות אמיתיים. הן שואלות, הילד בוחר מה לענות ואומר את זה בקול.
+                  סצנות מהחיים, עם דמויות שמדברות בקולות אמיתיים. הן שואלות, הילד בוחר מה לענות ואומר את זה בקול.
                 </p>
               </Reveal>
 

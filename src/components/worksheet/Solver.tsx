@@ -4,6 +4,8 @@ import { kindById, type Kind, type Topic } from '@/data/teacher/worksheetTopics'
 import { buildSheet, sheetTotal, type Sheet } from '@/lib/worksheetSheet'
 import { rng, shuffled } from '@/lib/worksheets'
 import { ConfettiOverlay } from '@/components/step1/ConfettiOverlay'
+import { freeAnswerOk } from '@/data/teacher/worksheetBanks'
+import type { Gap } from '@/data/teacher/worksheetTopics'
 
 /**
  * A worksheet solved on screen, by tapping (young children) — the same questions as the printed
@@ -36,8 +38,8 @@ export function WorksheetSolver({ topic, kind, seed, onDone }: { topic: Topic; k
     <div dir="ltr" className="bg-white rounded-2xl shadow-lg p-4 sm:p-7 text-gray-900">
       <ConfettiOverlay active={finished !== null} />
       <h2 className="font-display font-bold text-2xl leading-tight">{topic.en} {topic.emoji}</h2>
-      <p className="font-bold text-gray-700">{k.task}</p>
-      <p className="font-bold text-gray-500 text-sm" dir="rtl" style={{ textAlign: 'left' }}>{k.taskHe}</p>
+      <p className="font-bold text-gray-700">{kind === 'gap' && topic.gapTask ? topic.gapTask.en : k.task}</p>
+      <p className="font-bold text-gray-500 text-sm" dir="rtl" style={{ textAlign: 'left' }}>{kind === 'gap' && topic.gapTask ? topic.gapTask.he : k.taskHe}</p>
       <div className="flex items-center gap-2 my-4" aria-live="polite">
         <div className="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden"><div className="h-full bg-green-500 transition-all" style={{ width: `${(solved.size / Math.max(1, total)) * 100}%` }} /></div>
         <span className="font-black text-sm text-gray-600">{solved.size}/{total}</span>
@@ -232,18 +234,39 @@ function CopyRow({ word, emoji, done, onDone, onMiss }: { word: string; emoji: s
   )
 }
 
-// ── Gap: choose the word that completes the sentence ──
+// ── Gap: choose the word (or write the verb) that completes the sentence ──
+/** Pronouns: the original sentence with the words to replace underlined. */
+export function GapLead({ g }: { g: Gap }) {
+  if (!g.lead) return null
+  const i = g.mark ? g.lead.indexOf(g.mark) : -1
+  return (
+    <span className="block text-gray-600 text-base">
+      {i < 0 ? g.lead : <>{g.lead.slice(0, i)}<u className="decoration-2 font-black text-gray-800">{g.mark}</u>{g.lead.slice(i + g.mark!.length)}</>}
+    </span>
+  )
+}
+
 function GapFill({ sheet, solved, solve, miss }: P) {
   const [wrong, setWrong] = useState<Record<number, string[]>>({})
+  const [typed, setTyped] = useState<Record<number, string>>({})
+  const [bad, setBad] = useState<Record<number, boolean>>({})
   return (
     <ol className="flex flex-col gap-4">
       {sheet.gaps.map((g, i) => (
         <li key={i} className={`rounded-2xl border-2 p-3 ${solved.has(i) ? 'border-green-300 bg-green-50' : 'border-gray-100'}`}>
+          <GapLead g={g} />
           <p className="font-bold text-lg sm:text-xl">
-            {i + 1}. {g.before} <span className={`inline-block min-w-16 border-b-2 text-center ${solved.has(i) ? 'border-green-600 text-green-800' : 'border-gray-800'}`}>{solved.has(i) ? g.answer : '\u00a0'}</span>{/^[.,!?]/.test(g.after) ? '' : ' '}{g.after}
+            {i + 1}. {g.lead && '→ '}{g.before} <span className={`inline-block min-w-16 border-b-2 text-center ${solved.has(i) ? 'border-green-600 text-green-800' : 'border-gray-800'}`}>{solved.has(i) ? g.answer : '\u00a0'}</span>{/^[.,!?]/.test(g.after) ? '' : ' '}{g.after}
             {g.hint && <span className="text-gray-500 text-base"> ({g.hint})</span>}
           </p>
-          {!solved.has(i) && (
+          {!solved.has(i) && g.free && (
+            <form className="flex gap-2 mt-2" onSubmit={e => { e.preventDefault(); if (freeAnswerOk(g, typed[i] ?? '')) solve(i); else { miss(i); setBad(b => ({ ...b, [i]: true })) } }}>
+              <input data-v={`gap-in-${i}`} value={typed[i] ?? ''} onChange={e => { setTyped(t => ({ ...t, [i]: e.target.value })); setBad(b => ({ ...b, [i]: false })) }} autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label={`answer ${i + 1}`}
+                className={`flex-1 min-w-0 border-2 rounded-xl px-3 py-2 font-bold text-lg ${bad[i] ? 'border-red-300 bg-red-50' : 'border-gray-300'}`} />
+              <button data-v={`gap-check-${i}`} className={`${tile} bg-primary text-white border-primary px-4`}>✓</button>
+            </form>
+          )}
+          {!solved.has(i) && !g.free && (
             <div className="flex flex-wrap gap-2 mt-2">
               {g.options.map(o => {
                 const isWrong = wrong[i]?.includes(o)

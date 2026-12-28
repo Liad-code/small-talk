@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 const schema = z.object({
   childIds: z.array(z.string().max(40)).min(1).max(100),
-  paths: z.array(z.string().max(120)).min(1).max(10),
+  paths: z.array(z.string().max(140)).min(1).max(40),
   target: z.number().int().min(1).max(5),
   dueDay: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => !Number.isNaN(Date.parse(d))).nullable(),
   note: z.string().trim().max(200).nullable(),

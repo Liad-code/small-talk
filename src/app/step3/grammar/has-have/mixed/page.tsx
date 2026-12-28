@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
 import { AutoFinish } from '@/components/shared/AutoFinish'
+import { useExerciseTab } from '@/lib/exerciseTab'
 
 type Tab = 'ex1' | 'ex2'
 
@@ -419,6 +420,7 @@ function Ex2() {
 
 export default function HasHaveMixedPage() {
   const [tab, setTab] = useState<Tab>('ex1')
+  useExerciseTab(tab, setTab)
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'ex1', label: 'Ex 1' },

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
+import { useExerciseTab } from '@/lib/exerciseTab'
 
 type Tab = 'learn' | 'ex1' | 'ex2' | 'ex3'
 
@@ -520,6 +521,7 @@ function Ex3() {
 
 export default function BeGoingToWhPage() {
   const [tab, setTab] = useState<Tab>('learn')
+  useExerciseTab(tab, setTab)
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'learn', label: '📚 Learn' },

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { KINDS, kindById, kindsFor, STEPS, TOPICS, type Kind, type Topic } from '@/data/teacher/worksheetTopics'
 import { buildSheet, type Sheet } from '@/lib/worksheetSheet'
+import { GapLead } from '@/components/worksheet/Solver'
 
 interface StudentPick { id: string; displayName: string; avatar: string }
 const json = { 'content-type': 'application/json' }
@@ -63,8 +64,8 @@ export function Worksheets() {
             <span>Name: ____________________</span><span>Date: __________</span>
           </div>
           <h2 className="font-display font-bold text-2xl leading-tight">{topic.en} {topic.emoji}</h2>
-          <p className="font-bold text-gray-700">{k.task}</p>
-          <p className="font-bold text-gray-500 text-sm mb-5" dir="rtl" style={{ textAlign: 'left' }}>{k.taskHe}</p>
+          <p className="font-bold text-gray-700">{kind === 'gap' && topic.gapTask ? topic.gapTask.en : k.task}</p>
+          <p className="font-bold text-gray-500 text-sm mb-5" dir="rtl" style={{ textAlign: 'left' }}>{kind === 'gap' && topic.gapTask ? topic.gapTask.he : k.taskHe}</p>
           <PrintSheet sheet={sheet} />
           <p className="text-xs font-bold text-gray-500 mt-8 text-center">small-talk.online</p>
         </article>
@@ -184,9 +185,10 @@ export function PrintSheet({ sheet: v }: { sheet: Sheet }) {
       <ol className="flex flex-col gap-5 list-decimal pl-6">
         {v.gaps.map((g, i) => (
           <li key={i} className="font-bold text-lg sm:text-xl break-inside-avoid">
-            {g.before} <span className="inline-block border-b-2 border-gray-900 w-24 align-baseline" />{/^[.,!?]/.test(g.after) ? '' : ' '}{g.after}
+            <GapLead g={g} />
+            {g.lead && '→ '}{g.before} <span className={`inline-block border-b-2 border-gray-900 ${g.free ? 'w-36' : 'w-24'} align-baseline`} />{/^[.,!?]/.test(g.after) ? '' : ' '}{g.after}
             {g.hint && <span className="text-gray-500 text-base"> ({g.hint})</span>}
-            <span className="block text-base text-gray-600 mt-1">{g.options.map(o => <span key={o} className="inline-block border-2 border-gray-400 rounded-full px-3 py-0.5 mr-2">{o}</span>)}</span>
+            {g.options.length > 0 && <span className="block text-base text-gray-600 mt-1">{g.options.map(o => <span key={o} className="inline-block border-2 border-gray-400 rounded-full px-3 py-0.5 mr-2">{o}</span>)}</span>}
           </li>
         ))}
       </ol>

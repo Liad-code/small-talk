@@ -8,6 +8,7 @@ import {
 } from '@/data/step3/possessive-adjectives'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
 import { AutoFinish } from '@/components/shared/AutoFinish'
+import { useExerciseTab } from '@/lib/exerciseTab'
 
 type Tab = 'learn' | 'ex1' | 'ex2' | 'ex3'
 
@@ -448,6 +449,7 @@ function Ex3() {
 
 export default function PossessiveAdjectivesPage() {
   const [tab, setTab] = useState<Tab>('learn')
+  useExerciseTab(tab, setTab)
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'learn', label: '📚 Learn' },

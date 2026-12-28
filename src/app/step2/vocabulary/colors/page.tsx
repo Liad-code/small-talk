@@ -6,6 +6,7 @@ import { shuffle } from '@/utils/shuffle'
 import { COLORS, ColorItem } from '@/data/step2/vocabulary'
 import { useSpeak } from '@/hooks/useSpeak'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
+import { useExerciseTab } from '@/lib/exerciseTab'
 
 type Tab = 'learn' | 'quiz1' | 'quiz2' | 'bubble' | 'memory' | 'match' | 'search'
 
@@ -860,6 +861,7 @@ const TAB_BASE = 'px-3 py-1.5 rounded-full font-bold text-xs transition-colors w
 
 export default function ColorsPage() {
   const [tab, setTab] = useState<Tab>('learn')
+  useExerciseTab(tab, setTab)
 
   return (
     <div className="min-h-screen">

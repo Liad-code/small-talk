@@ -3,7 +3,7 @@ import { canUseClass } from '@/lib/billing/service'
 import { classPlan } from '@/lib/sponsor'
 import { summarizeProgress } from '@/lib/progressSummary'
 import { addDays, dateToDay, dayToDate, israelDay, starsBetween, weekStart } from '@/lib/stars'
-import { EXERCISES, exerciseByPath } from '@/data/teacher/catalog'
+import { EXERCISES, basePath, exerciseByPath, reportTopic } from '@/data/teacher/catalog'
 
 /**
  * Everything the teacher plan does with data: class overview, one student's page, homework.
@@ -11,7 +11,9 @@ import { EXERCISES, exerciseByPath } from '@/data/teacher/catalog'
  * family's name, email or subscription.
  */
 export const MAX_STUDENTS = 100
-export const MAX_OPEN_HOMEWORK = 20
+export const MAX_OPEN_HOMEWORK = 40
+/** Homework not finished this many days after it was sent disappears from the student's list (owner, 28.12). */
+export const HOMEWORK_EXPIRE_DAYS = 12
 export const INACTIVE_DAYS = 7
 const DAY_MS = 86_400_000
 
@@ -22,8 +24,9 @@ const dayOf = (d: Date | null) => (d ? dateToDay(d) : null)
 /** Stars just earned, by exercise page → activity log + homework ticks. Unknown pages are ignored. */
 export async function recordExercises(childId: string, activity: Record<string, number>): Promise<void> {
   const day = israelDay()
-  for (const [path, stars] of Object.entries(activity).slice(0, 20)) {
-    if (!exerciseByPath(path)) continue
+  for (const [full, stars] of Object.entries(activity).slice(0, 20)) {
+    if (!exerciseByPath(full)) continue
+    const path = basePath(full) // the activity log is per page; homework can be per tab ("…/pronouns#ex5")
     await db.$executeRaw`
       INSERT INTO "ExerciseDay" ("id", "childProfileId", "path", "day", "stars")
       VALUES (${`${childId}_${path}_${day}`}, ${childId}, ${path}, ${dayToDate(day)}, ${stars})
@@ -34,14 +37,26 @@ export async function recordExercises(childId: string, activity: Record<string, 
       SET "progress" = LEAST(h."target", h."progress" + ${stars}),
           "doneAt" = CASE WHEN h."progress" + ${stars} >= h."target" THEN (NOW() AT TIME ZONE 'UTC') ELSE NULL END
       FROM "ClassMember" m
-      WHERE m."id" = h."memberId" AND m."childProfileId" = ${childId} AND h."path" = ${path} AND h."doneAt" IS NULL
+      WHERE m."id" = h."memberId" AND m."childProfileId" = ${childId} AND h."path" IN (${full}, ${path}) AND h."doneAt" IS NULL
     `
   }
+}
+
+/** Deletes unfinished homework sent more than HOMEWORK_EXPIRE_DAYS ago (for one child, or for a whole class). */
+export async function purgeExpiredHomework(where: { childId?: string; teacherId?: string }) {
+  const before = new Date(Date.now() - HOMEWORK_EXPIRE_DAYS * DAY_MS)
+  await db.homework.deleteMany({
+    where: {
+      doneAt: null, createdAt: { lt: before },
+      member: where.childId ? { childProfileId: where.childId } : { classroom: { teacherId: where.teacherId } },
+    },
+  }).catch(e => console.error('purgeExpiredHomework', e))
 }
 
 // ── Teacher: class overview ──────────────────────────────────────────────────
 
 export async function classOverview(teacherId: string) {
+  await purgeExpiredHomework({ teacherId })
   const classroom = await db.classroom.findUnique({
     where: { teacherId },
     include: {
@@ -113,6 +128,7 @@ export type HomeworkView = ReturnType<typeof hwView>
 export async function studentDetail(teacherId: string, childId: string) {
   const m = await memberOf(teacherId, childId)
   if (!m) return null
+  await purgeExpiredHomework({ childId })
   const today = israelDay()
   const from = addDays(today, -13)
   const [progress, starDays, exercises, homework, notes, groups, worksheets] = await Promise.all([
@@ -152,11 +168,11 @@ export async function monthSummary(childId: string) {
     db.starDay.aggregate({ where: { childProfileId: childId, day: { gte: from } }, _sum: { stars: true } }),
     db.exerciseDay.groupBy({ by: ['path'], where: { childProfileId: childId, day: { gte: from } }, _sum: { stars: true } }),
   ])
-  const topics = rows
-    .map(r => ({ ex: exerciseByPath(r.path), stars: r._sum.stars ?? 0 }))
-    .filter((t): t is { ex: NonNullable<typeof t.ex>; stars: number } => !!t.ex)
-    .sort((a, b) => b.stars - a.stars)
-    .map(t => ({ he: t.ex.he, en: t.ex.en, step: t.ex.step }))
+  // "grammar – to be", "phonics – ow / ou", "step 4 – sight words" (owner, 28.12), most practised first, once each
+  const topics = Array.from(new Set(rows
+    .sort((a, b) => (b._sum.stars ?? 0) - (a._sum.stars ?? 0))
+    .map(r => reportTopic(r.path))
+    .filter((t): t is string => !!t)))
   return { month: today.slice(0, 7), stars: stars._sum.stars ?? 0, topics }
 }
 
@@ -182,6 +198,7 @@ export async function assignHomework(teacherId: string, input: { childIds: strin
 
 /** A child's homework (open + finished in the last week) with the teacher's class name. */
 export async function homeworkForChild(childId: string) {
+  await purgeExpiredHomework({ childId })
   const recent = { OR: [{ doneAt: null }, { doneAt: { gte: new Date(Date.now() - 7 * DAY_MS) } }] }
   const m = await db.classMember.findUnique({
     where: { childProfileId: childId },

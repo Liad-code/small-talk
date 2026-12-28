@@ -68,11 +68,8 @@ export const SCENES = [
   { emoji: '🛒', name: 'סופר' },
   { emoji: '🐶', name: 'חנות חיות' },
   { emoji: '👕', name: 'חנות בגדים' },
-  { emoji: '🩺', name: 'אצל הרופא' },
-  { emoji: '🎂', name: 'יום הולדת' },
-  { emoji: '✈️', name: 'שדה תעופה' },
+  { emoji: '🧳', name: 'סוכן נסיעות' },
   { emoji: '👋', name: 'חבר חדש' },
-  { emoji: '🗺️', name: 'שואלים את הדרך' },
 ]
 
 export const PAINS = [

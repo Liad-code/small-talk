@@ -3,11 +3,12 @@ import { useState } from 'react'
 import { sayLine } from '@/utils/sceneAudio'
 
 /** One pickable item (topping, flavour, vegetable…). `say` is recorded alone in the child's voice. */
-export interface MultiItem { say: string; he: string; icon: string; value: string }
+export interface MultiItem { say: string; he: string; icon: string; value: string; proper?: boolean }
 
 /** "Cheese, olives and tuna, please." — the sentence a multi-pick makes. */
 export function composeMulti(items: MultiItem[], closer: string): string {
-  const words = items.map((o, i) => (i === 0 ? o.say : o.say.toLowerCase()))
+  // names keep their capitals mid-sentence ("…, Ladurée and The Louvre")
+  const words = items.map((o, i) => (i === 0 || o.proper ? o.say : o.say.toLowerCase()))
   const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0]
   return `${list}, ${closer}`
 }

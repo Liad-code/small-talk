@@ -23,7 +23,8 @@ import { futureWillLevels } from '@/data/content/future-will'
 import { goingToLevels } from '@/data/content/going-to'
 import { adjAdverbsLevels } from '@/data/content/adj-adverbs'
 import { reviewTensesLevels } from '@/data/content/review-tenses'
-import { SCENE_BUNDLES, isSceneOpen } from '@/data/step7'
+import { SCENE_BUNDLES } from '@/data/step7'
+import { BANKS } from '@/data/teacher/worksheetBanks'
 
 /**
  * Worksheet topics, by step, built from the same words and sentences the step teaches.
@@ -31,7 +32,14 @@ import { SCENE_BUNDLES, isSceneOpen } from '@/data/step7'
  * different kinds of sheets. Ids are stored with sent worksheets, so never rename one.
  */
 export interface Word { word: string; emoji: string }
-export interface Gap { before: string; after: string; answer: string; options: string[]; hint?: string }
+export interface Gap {
+  before: string; after: string; answer: string
+  options: string[]        // empty when the child writes the answer (free)
+  hint?: string            // shown in brackets after the sentence — only where the owner wants it (past / will)
+  free?: boolean           // write the answer instead of choosing it
+  accept?: string[]        // other accepted spellings of a written answer ("did not walk")
+  lead?: string; mark?: string // pronouns: the original sentence, with the words to replace marked
+}
 export interface Pair { en: string; he: string }
 
 export interface Topic {
@@ -43,7 +51,8 @@ export interface Topic {
   words: Word[]       // word sheets (match / missing / scramble / search / copy)
   gaps: Gap[]         // fill the gap
   sentences: string[] // put the words in order
-  pairs: Pair[]       // English ↔ Hebrew
+  pairs: Pair[]       // English ↔ Hebrew (no longer offered — owner, 28.12)
+  gapTask?: { en: string; he: string } // the gap sheet's instruction, when it differs from the default
 }
 
 export const KINDS = [
@@ -60,7 +69,8 @@ export type Kind = (typeof KINDS)[number]['id']
 export const kindById = (id: string) => KINDS.find(k => k.id === id)
 
 const MIN = 4
-export const kindsFor = (t: Topic) => KINDS.filter(k => t[k.needs].length >= MIN)
+// English ↔ Hebrew sheets were removed (owner, 28.12); the kind stays so old sent sheets still open.
+export const kindsFor = (t: Topic) => KINDS.filter(k => k.id !== 'translate' && t[k.needs].length >= MIN)
 
 const empty = { words: [], gaps: [], sentences: [], pairs: [] }
 const uniqueBy = <T,>(list: T[], key: (x: T) => string) => list.filter((x, i) => list.findIndex(y => key(y) === key(x)) === i)
@@ -113,8 +123,11 @@ function fromLevels(levels: SubjectLevel[]) {
   return { words: [], gaps, sentences, pairs }
 }
 
-const grammar = (step: number, id: string, emoji: string, en: string, he: string, levels: SubjectLevel[]): Topic =>
-  ({ id, step, emoji, en, he, ...fromLevels(levels) })
+/** A grammar topic: the hand-written bank (worksheetBanks.ts) wins over sentences taken from the lesson. */
+const grammar = (step: number, id: string, emoji: string, en: string, he: string, levels: SubjectLevel[]): Topic => {
+  const auto = fromLevels(levels), bank = BANKS[id] ?? {}
+  return { id, step, emoji, en, he, words: [], pairs: [], gaps: bank.gaps ?? auto.gaps, sentences: bank.sentences ?? auto.sentences, gapTask: bank.gapTask }
+}
 
 const COLOR_EMOJI: Record<string, string> = { red: '🟥', yellow: '🟨', blue: '🟦', black: '⬛', green: '🟩', orange: '🟧', purple: '🟪', brown: '🟫', white: '⬜' }
 const KEYCAP = ['0️⃣', '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟']
@@ -144,39 +157,45 @@ const ALL: Topic[] = [
   grammar(2, 's2-pronouns', '👤', 'Pronouns', 'שמות גוף', pronounsLevels),
   grammar(2, 's2-to-be', '🌟', 'To Be: am / is / are', 'הפועל להיות', toBeLevels),
   grammar(2, 's2-a-an', '🔖', 'a / an', 'מתי a ומתי an', articlesLevels),
-  grammar(2, 's2-this-that', '👉', 'This / That', 'זה / ההוא', demonstrativesLevels),
+
   // ── Step 3 ──
   grammar(3, 's3-have-has', '🎒', 'Have / Has', 'יש לי / יש לו', toHaveLevels),
   grammar(3, 's3-possessive', '🏠', 'Possessive Adjectives', 'my, your, his, her', possAdjLevels),
   grammar(3, 's3-plural', '🏷️', 'Nouns: Singular & Plural', 'יחיד ורבים', nounsPluralLevels),
   grammar(3, 's3-there-is', '📦', 'There is / There are', 'יש / ישנם', thereIsLevels),
-  grammar(3, 's3-imperative', '⚡', 'Imperative', 'ציווי', imperativeLevels),
-  grammar(3, 's3-can', '💪', 'Can / Could', 'יכול', canCouldLevels),
-  grammar(3, 's3-prepositions', '📍', 'Prepositions of Place', 'מילות יחס של מקום', prepPlaceLevels),
+
   // ── Step 4 ──
   grammar(4, 's4-present-simple', '🔁', 'Present Simple', 'הווה פשוט', presentSimpleLevels),
   grammar(4, 's4-present-progressive', '▶️', 'Present Progressive', 'הווה ממושך', presentProgLevels),
   grammar(4, 's4-simple-vs-progressive', '🔀', 'Simple or Progressive?', 'הווה פשוט או ממושך', simpleVsProgLevels),
   // ── Step 5 ──
-  grammar(5, 's5-prep-time', '⏰', 'Prepositions of Time', 'in / on / at', prepTimeLevels),
+
   grammar(5, 's5-was-were', '⏪', 'Was / Were', 'היה / היו', pastBeLevels),
   grammar(5, 's5-past-simple', '📜', 'Past Simple', 'עבר פשוט', pastSimpleLevels),
   grammar(5, 's5-will', '🔮', 'Future: Will', 'עתיד will', futureWillLevels),
+
+]
+
+/**
+ * Retired topics (owner, 28.12: no sheets for This/That, Imperative, Can/Could, Prepositions, Going to,
+ * Adjectives & Adverbs, Step 6 and Step 7). Not offered any more; kept only so sheets already sent still open.
+ */
+const RETIRED: Topic[] = [
+  grammar(2, 's2-this-that', '👉', 'This / That', 'זה / ההוא', demonstrativesLevels),
+  grammar(3, 's3-imperative', '⚡', 'Imperative', 'ציווי', imperativeLevels),
+  grammar(3, 's3-can', '💪', 'Can / Could', 'יכול', canCouldLevels),
+  grammar(3, 's3-prepositions', '📍', 'Prepositions of Place', 'מילות יחס של מקום', prepPlaceLevels),
+  grammar(5, 's5-prep-time', '⏰', 'Prepositions of Time', 'in / on / at', prepTimeLevels),
   grammar(5, 's5-going-to', '🗓️', 'Future: Going To', 'עתיד going to', goingToLevels),
   grammar(5, 's5-adjectives-adverbs', '📐', 'Adjectives & Adverbs', 'שמות תואר ותארי הפועל', adjAdverbsLevels),
-  // ── Step 6 ──
   grammar(6, 's6-tenses', '🔀', 'Tenses: Mixed Practice', 'תרגול מעורב בזמנים', reviewTensesLevels),
-  // ── Step 7: the conversations that are open ──
-  ...SCENE_BUNDLES.filter(b => isSceneOpen(b.scene.id)).map(({ scene }) => {
+  ...SCENE_BUNDLES.map(({ scene }) => {
     const phrases = uniqueBy(scene.phrases.filter(p => p.en && p.he), p => p.en.toLowerCase())
-    return {
-      id: `s7-${scene.id}`, step: 7, en: scene.title, he: scene.titleHe, emoji: scene.emoji, ...empty,
-      sentences: phrases.map(p => p.en.trim()).filter(fit),
-      pairs: phrases.filter(p => words(p.en).length <= 6).map(p => ({ en: p.en.trim(), he: p.he })),
-    }
+    return { id: `s7-${scene.id}`, step: 7, en: scene.title, he: scene.titleHe, emoji: scene.emoji, ...empty, sentences: phrases.map(p => p.en.trim()).filter(fit) }
   }),
 ]
 
 export const TOPICS: Topic[] = ALL.filter(t => kindsFor(t).length > 0)
-export const topicById = (id: string) => TOPICS.find(t => t.id === id)
+/** Any topic a sent sheet may point to (offered or retired). */
+export const topicById = (id: string) => TOPICS.find(t => t.id === id) ?? RETIRED.find(t => t.id === id)
 export const STEPS = Array.from(new Set(TOPICS.map(t => t.step))).sort((a, b) => a - b)

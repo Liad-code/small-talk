@@ -1,11 +1,12 @@
 'use client'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { EXERCISES, type Exercise } from '@/data/teacher/catalog'
+import { HOMEWORK_TOPICS, type HomeworkTopic } from '@/data/teacher/catalog'
 import type { StudentRow } from '@/lib/teacher'
 import { Loading, TeacherShell } from '@/components/teacher/bits'
 
-const MAX_PICK = 10
+const MAX_PICK = 40
+const DUE_DAYS = 6 // owner, 28.12: due 6 days after sending (unfinished homework disappears after 12)
 const inDays = (n: number) => {
   const d = new Date()
   d.setDate(d.getDate() + n)
@@ -22,7 +23,8 @@ function Assign() {
   const [step, setStep] = useState(1)
   const [q, setQ] = useState('')
   const [target, setTarget] = useState(1)
-  const [due, setDue] = useState(() => inDays(7))
+  const [due, setDue] = useState(() => inDays(DUE_DAYS))
+  const [open, setOpen] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ created: number; skipped: number } | null>(null)
@@ -38,11 +40,11 @@ function Assign() {
 
   const sections = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    const list = needle ? EXERCISES.filter(e => `${e.en} ${e.he} ${e.section}`.toLowerCase().includes(needle)) : EXERCISES.filter(e => e.step === step)
-    const m = new Map<string, Exercise[]>()
-    for (const e of list) {
-      const k = needle ? `שלב ${e.step} · ${e.section}` : e.section
-      m.set(k, [...(m.get(k) ?? []), e])
+    const list = needle ? HOMEWORK_TOPICS.filter(t => `${t.en} ${t.he} ${t.section} ${t.items.map(i => i.en).join(' ')}`.toLowerCase().includes(needle)) : HOMEWORK_TOPICS.filter(t => t.step === step)
+    const m = new Map<string, HomeworkTopic[]>()
+    for (const t of list) {
+      const k = needle ? `שלב ${t.step} · ${t.section}` : t.section
+      m.set(k, [...(m.get(k) ?? []), t])
     }
     return Array.from(m)
   }, [q, step])
@@ -84,9 +86,9 @@ function Assign() {
     if (r?.ok) { setResult(await r.json()); window.scrollTo(0, 0) } else setError(true)
   }
 
-  const what = paths.length === 1 ? 'תרגול אחד' : `${paths.length} תרגולים`
+  const what = paths.length === 1 ? 'תרגיל אחד' : `${paths.length} תרגילים`
   const who = picked.length === 1 ? students.find(s => s.id === picked[0])?.displayName ?? '' : `${picked.length} תלמידים`
-  const label = busy ? 'שולחים…' : !picked.length ? 'בחרו תלמיד' : !paths.length ? 'בחרו תרגול' : `שליחה: ${what} · ${who}`
+  const label = busy ? 'שולחים…' : !picked.length ? 'בחרו תלמיד' : !paths.length ? 'בחרו נושא ותרגילים' : `שליחה: ${what} · ${who}`
 
   return (
     <>
@@ -115,22 +117,48 @@ function Assign() {
         </div>
       )}
       {sections.length === 0 && <p className="font-bold text-gray-500 py-6 text-center">לא מצאנו תרגול כזה.</p>}
-      {sections.map(([name, items]) => (
+      {sections.map(([name, topics]) => (
         <section key={name} className="mb-4">
           <h3 className="text-sm font-black text-gray-500 mb-1.5">{name}</h3>
-          <div className="grid sm:grid-cols-2 gap-1.5">
-            {items.map(e => {
-              const on = paths.includes(e.path)
+          <div className="flex flex-col gap-1.5">
+            {topics.map(t => {
+              const chosen = t.items.filter(i => paths.includes(i.path)).length
+              const isOpen = open === t.key || !!q.trim()
+              const all = chosen === t.items.length
               return (
-                <button key={e.path} onClick={() => togglePath(e.path)} aria-pressed={on} data-v={`ex-${e.path}`} disabled={!on && paths.length >= MAX_PICK}
-                  className={`flex items-center gap-2.5 text-right rounded-2xl border-2 px-3 py-2.5 cursor-pointer transition active:scale-[.98] disabled:opacity-50 ${on ? 'bg-indigo-50 border-primary' : 'bg-white border-gray-200 hover:border-purple-300'}`}>
-                  <span className="text-2xl leading-none" aria-hidden="true">{e.emoji}</span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-black text-gray-800 text-[15px] leading-tight"><bdi dir="ltr">{e.en}</bdi></span>
-                    <span className="block text-xs font-bold text-gray-500">{e.he}</span>
-                  </span>
-                  <span aria-hidden="true" className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm font-black ${on ? 'bg-primary border-primary text-white' : 'border-gray-300 text-transparent'}`}>✓</span>
-                </button>
+                <div key={t.key} data-v={`topic-${t.key}`} className={`rounded-2xl border-2 ${chosen ? 'bg-indigo-50 border-primary' : 'bg-white border-gray-200'}`}>
+                  <button onClick={() => setOpen(isOpen && open === t.key ? null : t.key)} aria-expanded={isOpen} className="w-full flex items-center gap-2.5 text-right px-3 py-2.5 cursor-pointer">
+                    <span className="text-2xl leading-none" aria-hidden="true">{t.emoji}</span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block font-black text-gray-800 text-[15px] leading-tight"><bdi dir="ltr">{t.en}</bdi></span>
+                      <span className="block text-xs font-bold text-gray-500">{t.he}{t.items.length > 1 && ` · ${t.items.length} תרגילים`}</span>
+                    </span>
+                    {chosen > 0 && <span className="bg-primary text-white text-xs font-black rounded-full px-2.5 py-1">{chosen} נבחרו</span>}
+                    <span aria-hidden="true" className="text-gray-400 font-black">{isOpen ? '▲' : '▼'}</span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-3 pb-3">
+                      {t.items.length > 1 && (
+                        <button onClick={() => setPaths(v => all ? v.filter(p => !t.items.some(i => i.path === p)) : Array.from(new Set([...v, ...t.items.map(i => i.path)])).slice(0, MAX_PICK))} className="text-xs font-black text-primary cursor-pointer mb-1.5">{all ? 'ניקוי הבחירה' : 'בחירת כל התרגילים'}</button>
+                      )}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                        {t.items.map(i => {
+                          const on = paths.includes(i.path)
+                          return (
+                            <button key={i.path} onClick={() => togglePath(i.path)} aria-pressed={on} data-v={`ex-${i.path}`} disabled={!on && paths.length >= MAX_PICK}
+                              className={`flex items-center gap-2 text-right rounded-xl border-2 px-2.5 py-2 cursor-pointer transition active:scale-[.98] disabled:opacity-50 ${on ? 'bg-white border-primary' : 'bg-white border-gray-200 hover:border-purple-300'}`}>
+                              <span aria-hidden="true" className={`w-5 h-5 rounded-md border-2 flex items-center justify-center text-xs font-black flex-shrink-0 ${on ? 'bg-primary border-primary text-white' : 'border-gray-300 text-transparent'}`}>✓</span>
+                              <span className="min-w-0">
+                                <span className="block font-black text-gray-800 text-sm leading-tight"><bdi dir="ltr">{i.en}</bdi></span>
+                                {i.he && <span className="block text-[11px] font-bold text-gray-500">{i.he}</span>}
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
               )
             })}
           </div>
@@ -141,7 +169,7 @@ function Assign() {
         <label className="font-black text-gray-800 text-sm">עד מתי?
           <input type="date" value={due} min={inDays(0)} onChange={e => setDue(e.target.value)} className="block w-full mt-1 border-2 border-gray-200 rounded-xl px-3 py-2 font-bold text-gray-700 bg-white" />
         </label>
-        <div className="font-black text-gray-800 text-sm">כמה פעמים כל תרגול?
+        <div className="font-black text-gray-800 text-sm">כמה פעמים לתרגל? <span className="font-bold text-gray-500">(לכל הנושא)</span>
           <div className="flex gap-1.5 mt-1">
             {[1, 2, 3, 5].map(n => <button key={n} onClick={() => setTarget(n)} aria-pressed={target === n} className={`flex-1 rounded-xl py-2 border-2 cursor-pointer ${target === n ? 'bg-primary border-primary text-white' : 'border-gray-200 text-gray-600'}`}>{n}</button>)}
           </div>

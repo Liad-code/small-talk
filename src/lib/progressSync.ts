@@ -1,4 +1,5 @@
 'use client'
+import { currentExerciseTab } from '@/lib/exerciseTab'
 
 // Client sync layer: localStorage stays the fast cache the hooks read/write;
 // when a parent is signed in with an active child, we pull the server
@@ -54,7 +55,9 @@ export function pushProgress(partial: { subjects?: unknown; step1?: unknown; ste
 /** A star was just earned on this page → tells the server which exercise it was (teacher's view, homework). */
 export function recordActivity(amount: number) {
   if (!syncEnabled || typeof window === 'undefined' || amount < 1) return
-  const path = window.location.pathname.replace(/\/+$/, '')
+  const page = window.location.pathname.replace(/\/+$/, '')
+  const tab = currentExerciseTab()
+  const path = tab ? `${page}#${tab}` : page // which exercise inside the topic page
   const activity = { ...((pending.activity as Record<string, number> | undefined) ?? {}) }
   activity[path] = (activity[path] ?? 0) + Math.floor(amount)
   pushProgress({ activity })

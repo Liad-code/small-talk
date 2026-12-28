@@ -6,6 +6,7 @@ import { DraggableTile } from '@/components/step1/DraggableTile'
 import { PR_EX1, PR_EX2, PR_EX3, PR_EX4, PR_EX5 } from '@/data/step2/grammar'
 import { shuffle } from '@/utils/shuffle'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
+import { useExerciseTab } from '@/lib/exerciseTab'
 
 type Tab = 'learn' | 'ex1' | 'ex2' | 'ex3' | 'ex4' | 'ex5'
 
@@ -537,6 +538,7 @@ function ExWrapper({
 
 export default function PronounsPage() {
   const [tab, setTab] = useState<Tab>('learn')
+  useExerciseTab(tab, setTab)
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'learn', label: '📚 Learn' },

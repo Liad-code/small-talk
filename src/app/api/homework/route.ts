@@ -3,7 +3,7 @@ import { getActiveChild, getSessionUserId } from '@/lib/children'
 import { homeworkForChild, pendingClassFor } from '@/lib/teacher'
 import { kindById, topicById } from '@/data/teacher/worksheetTopics'
 import { getAccess } from '@/lib/access'
-import { exerciseByPath } from '@/data/teacher/catalog'
+import { exerciseByPath, exerciseHref, tabLabel } from '@/data/teacher/catalog'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +25,7 @@ export async function GET() {
         const exercise = exerciseByPath(h.path)
         if (!exercise) return []
         const locked = !h.doneAt && !app
-        return [{ ...h, exercise, locked }]
+        return [{ ...h, exercise, tab: tabLabel(h.path), href: exerciseHref(h.path), locked }]
       }),
       worksheets: hw.worksheets.flatMap(w => {
         const topic = topicById(w.topicId), kind = kindById(w.kind)

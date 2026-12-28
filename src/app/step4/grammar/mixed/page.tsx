@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { shuffle } from '@/utils/shuffle'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
+import { useExerciseTab } from '@/lib/exerciseTab'
 
 type Tab = 'ex1' | 'ex2' | 'ex4' | 'ex5' | 'ex6' | 'ex7' | 'write1' | 'write2'
 
@@ -665,6 +666,7 @@ function WritingEx({
 
 export default function MixedPracticePage() {
   const [tab, setTab] = useState<Tab>('ex1')
+  useExerciseTab(tab, setTab)
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'ex1', label: 'Ex 1' },

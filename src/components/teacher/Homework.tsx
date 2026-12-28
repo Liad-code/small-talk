@@ -4,7 +4,7 @@ import { useActiveProfile } from '@/components/providers/ProfileProvider'
 import type { Exercise } from '@/data/teacher/catalog'
 import type { HomeworkView } from '@/lib/teacher'
 
-export interface HomeworkItem extends HomeworkView { exercise: Exercise; locked: boolean }
+export interface HomeworkItem extends HomeworkView { exercise: Exercise; tab?: string | null; href?: string; locked: boolean }
 export interface WorksheetItem { id: string; title: string; emoji: string; kindHe: string; doneAt: string | null; score: number | null; total: number | null; locked: boolean }
 export interface HomeworkData { className: string; items: HomeworkItem[]; worksheets: WorksheetItem[] }
 
@@ -20,7 +20,7 @@ export function HomeworkCard({ h }: { h: HomeworkItem }) {
     <>
       <span className="text-4xl leading-none flex-shrink-0" aria-hidden="true">{h.exercise.emoji}</span>
       <span className="flex-1 min-w-0">
-        <span className="block font-display font-bold text-lg text-gray-800 leading-tight"><bdi dir="ltr">{h.exercise.en}</bdi></span>
+        <span className="block font-display font-bold text-lg text-gray-800 leading-tight"><bdi dir="ltr">{h.exercise.en}{h.tab && ` · ${h.tab}`}</bdi></span>
         <span className="block text-sm font-bold text-gray-500">{h.exercise.he}{h.dueDay && !h.doneAt && ` · ${dueText(h)}`}</span>
         {h.note && <span className="block text-sm font-bold text-indigo-700 mt-0.5">״{h.note}״</span>}
         {h.target > 1 && (
@@ -38,7 +38,7 @@ export function HomeworkCard({ h }: { h: HomeworkItem }) {
   if (h.locked && !h.doneAt) return <a href="/pricing?reason=locked" className={`${cls} no-underline`}>{body}</a>
   return h.doneAt
     ? <div className={cls}>{body}</div>
-    : <a href={h.path} className={`${cls} no-underline hover:border-primary active:scale-[.99] transition`}>{body}</a>
+    : <a href={h.href ?? h.path} className={`${cls} no-underline hover:border-primary active:scale-[.99] transition`}>{body}</a>
 }
 
 /** A worksheet from the teacher, solved on screen. */

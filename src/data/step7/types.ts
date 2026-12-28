@@ -40,7 +40,7 @@ export interface SceneMulti {
   max?: number              // any number when omitted
   promptHe: string          // e.g. 'בחרו עד 3 תוספות'
   closer: string            // the child's closing word(s), e.g. 'please.' — recorded once
-  options: { say: string; he: string; icon: string; value: string; when?: { slot: string; values: string[] } }[]  // each `say` recorded alone
+  options: { say: string; he: string; icon: string; value: string; proper?: boolean; when?: { slot: string; values: string[] } }[]  // each `say` recorded alone; `proper` = a name, keeps its capitals mid-sentence
   // `when`: only offered if an earlier answer picked one of these values (e.g. cat toys → only for a cat)
 }
 

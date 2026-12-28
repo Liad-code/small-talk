@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header'
 import { DraggableTile } from '@/components/step1/DraggableTile'
 import { TBN_EX1, TBN_EX2, type TBNSubject } from '@/data/step2/to-be-negative'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
+import { useExerciseTab } from '@/lib/exerciseTab'
 
 type Tab = 'learn' | 'ex1' | 'ex2'
 type NegVerb = 'am not' | "isn't" | "aren't"
@@ -422,6 +423,7 @@ function ExWrapper({
 
 export default function ToBeNegativePage() {
   const [tab, setTab] = useState<Tab>('learn')
+  useExerciseTab(tab, setTab)
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'learn', label: '📚 Learn' },

@@ -5,7 +5,7 @@ import { signIn } from 'next-auth/react'
 import { Header } from '@/components/layout/Header'
 import { TEACHER_FEATURES } from '@/lib/billing/teacherPlan'
 import { CLASS_DISCOUNT_PERCENT, TEACHER_MONTHLY, TEACHER_SEAT_TIERS } from '@/lib/billing/plans'
-import { exerciseByPath } from '@/data/teacher/catalog'
+import { exerciseByPath, tabLabel } from '@/data/teacher/catalog'
 
 export function timeAgo(iso: string | Date | null): string {
   if (!iso) return 'עוד לא התחיל'
@@ -84,7 +84,7 @@ export function ExerciseName({ path }: { path: string }) {
     <span className="flex items-center gap-2.5 min-w-0">
       <span className="text-2xl leading-none flex-shrink-0" aria-hidden="true">{e.emoji}</span>
       <span className="min-w-0">
-        <span className="block font-black text-gray-800 text-[15px] leading-tight"><bdi dir="ltr">{e.en}</bdi></span>
+        <span className="block font-black text-gray-800 text-[15px] leading-tight"><bdi dir="ltr">{e.en}{tabLabel(path) && ` · ${tabLabel(path)}`}</bdi></span>
         <span className="block text-xs font-bold text-gray-500">שלב {e.step} · {e.he}</span>
       </span>
     </span>

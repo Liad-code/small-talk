@@ -142,5 +142,9 @@
   "twenty-nine": {
     "text": "twen<phoneme alphabet=\"cmu-arpabet\" ph=\"T IY1\">tee</phoneme> nine",
     "previousText": null
+  },
+  "read": {
+    "text": "<phoneme alphabet=\"cmu-arpabet\" ph=\"R IY1 D\">read</phoneme>",
+    "previousText": null
   }
 }

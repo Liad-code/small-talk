@@ -10,6 +10,7 @@ import {
   NumberItem,
 } from '@/data/step2/vocabulary'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
+import { useExerciseTab } from '@/lib/exerciseTab'
 
 type Tab = 'learn' | 'quiz1' | 'quiz2' | 'ex1' | 'ex2' | 'ex3'
 
@@ -593,6 +594,7 @@ const TAB_BASE = 'px-3 py-1.5 rounded-full font-bold text-xs transition-colors w
 
 export default function NumbersPage() {
   const [tab, setTab] = useState<Tab>('learn')
+  useExerciseTab(tab, setTab)
 
   return (
     <div className="min-h-screen">

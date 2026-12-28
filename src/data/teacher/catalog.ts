@@ -1,6 +1,9 @@
 import { LETTER_GROUPS } from '@/data/step1/letterGroups'
 import { TRACK_D_CATEGORIES } from '@/data/step1/trackDCategories'
 import { SCENE_BUNDLES, isSceneOpen } from '@/data/step7'
+import { SOUND_SORT_SETS } from '@/data/step3/soundSortSets'
+import { STEP4_SOUND_SORT_SETS } from '@/data/step4/soundSortSets'
+import { EXERCISE_TABS } from './exerciseTabs'
 
 /**
  * Every exercise page a teacher can give as homework, built from the same data the menus use.
@@ -104,4 +107,85 @@ for (const { scene } of SCENE_BUNDLES.filter(b => isSceneOpen(b.scene.id))) add(
 
 export const EXERCISES: Exercise[] = list
 const BY_PATH = new Map(list.map(e => [e.path, e]))
-export const exerciseByPath = (path: string) => BY_PATH.get(path)
+
+/**
+ * A homework path is an exercise page, or one tab inside it ("/step2/grammar/pronouns#ex5").
+ * Returns the page's catalog entry, or undefined when the page or the tab doesn't exist.
+ */
+export function exerciseByPath(path: string): Exercise | undefined {
+  const [base, tab] = path.split('#')
+  const e = BY_PATH.get(base)
+  if (!e || tab === undefined) return e
+  return EXERCISE_TABS[base]?.some(t => t.id === tab) ? e : undefined
+}
+export const basePath = (path: string) => path.split('#')[0]
+/** "Ex 5" for "/step2/grammar/pronouns#ex5", null for a whole page. */
+export function tabLabel(path: string): string | null {
+  const [base, tab] = path.split('#')
+  return tab ? EXERCISE_TABS[base]?.find(t => t.id === tab)?.label ?? null : null
+}
+/** The link that opens the exercise (and its tab). */
+export function exerciseHref(path: string): string {
+  const [base, tab] = path.split('#')
+  return tab ? `${base}?ex=${encodeURIComponent(tab)}` : base
+}
+
+// ── Homework topics: what the teacher picks from (owner, 28.12) ─────────────
+// A topic page lists its own tabs as exercises; Step 1 tracks and the sound sorts, where every exercise is
+// its own page, are grouped into one topic each.
+export interface HomeworkTopic {
+  key: string; step: number; section: string; en: string; he: string; emoji: string
+  items: { path: string; en: string; he: string }[]
+}
+function groupKey(path: string): string {
+  const m = path.match(/^(\/step1\/track-a\/[^/]+)\//) ?? path.match(/^(\/step1\/track-[bc])\//) ?? path.match(/^(\/step\d\/phonics)\//)
+  return m ? m[1] : path
+}
+const GROUP_NAMES: Record<string, [string, string, string]> = {
+  '/step1/track-a/a3': ['🔠', 'Full ABC', 'כל ה-ABC'],
+  '/step1/track-b': ['📦', 'Sound Box', 'קופסת הצלילים'],
+  '/step1/track-c': ['🔤', 'CVC Words', 'מילים קצרות (CVC)'],
+  '/step2/phonics': ['🎲', 'Sound Sort', 'מיון צלילים'],
+  '/step3/phonics': ['🎲', 'Sound Sort', 'מיון צלילים'],
+  '/step4/phonics': ['🎲', 'Sound Sort', 'מיון צלילים'],
+}
+export const HOMEWORK_TOPICS: HomeworkTopic[] = (() => {
+  const out = new Map<string, HomeworkTopic>()
+  for (const e of list) {
+    const key = groupKey(e.path)
+    const tabs = EXERCISE_TABS[e.path]
+    if (key === e.path) {
+      out.set(key, { key, step: e.step, section: e.section, en: e.en, he: e.he, emoji: e.emoji,
+        items: tabs?.length ? tabs.map(t => ({ path: `${e.path}#${t.id}`, en: t.label, he: '' })) : [{ path: e.path, en: e.en, he: e.he }] })
+      continue
+    }
+    const letters = e.en.includes(' · ') ? e.en.split(' · ')[1] : ''
+    const [emoji, en, he] = GROUP_NAMES[key] ?? ['🔡', `Letters · ${letters}`, 'אותיות']
+    const t = out.get(key) ?? { key, step: e.step, section: e.section, en, he, emoji, items: [] }
+    t.items.push({ path: e.path, en: key === '/step1/track-b' ? letters : e.en.split(' · ')[0], he: key === '/step1/track-b' ? '' : e.he })
+    out.set(key, t)
+  }
+  return Array.from(out.values())
+})()
+
+// ── The topic line in the monthly WhatsApp report (owner, 28.12) ────────────
+// "<main box> – <topic>", no step — except sight words, which name the step ("step 4 – sight words").
+const soundsOf = (step: number, n: number) => (step === 3 ? SOUND_SORT_SETS : STEP4_SOUND_SORT_SETS).find(s => s.id === n)?.sounds.map(x => x.label).join(' / ')
+export function reportTopic(path: string): string | null {
+  const base = basePath(path)
+  const e = BY_PATH.get(base)
+  if (!e) return null
+  const main = e.en.split(' — ')[0].split(' · ')[0].toLowerCase()
+  if (base.includes('/sight-words')) return `step ${e.step} – sight words`
+  if (base.startsWith('/step1/track-d/')) return `track d – ${e.en.toLowerCase()}`
+  const track = base.match(/^\/step1\/track-([abc])\//)
+  if (track) return `track ${track[1]} – ${main}`
+  const sort = base.match(/^\/step([34])\/phonics\/sound-sort\/(\d+)$/)
+  if (sort) return `phonics – ${soundsOf(Number(sort[1]), Number(sort[2])) ?? main}`
+  if (base.includes('/phonics/')) return `phonics – ${main}`
+  if (base.includes('/vocabulary/')) return `vocabulary – ${main}`
+  if (base === '/step4/grammar/mixed') return 'grammar – present simple & progressive'
+  if (base.includes('/grammar/') || base.includes('mixed-practice')) return `grammar – ${main}`
+  if (e.step === 7) return `conversations – ${main}`
+  return main
+}
