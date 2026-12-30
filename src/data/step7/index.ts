@@ -28,7 +28,7 @@ export function bundleById(id: string): SceneBundle | undefined {
 }
 
 /**
- * How many scenes (from the top of the list) are open. The rest show as "Soon" on the hub and
+ * How many scenes (from the top of the list) are open. The rest are hidden from the hub (30.12) and
  * can't be opened, except by admins for review (owner, 2026-12-23: only the first four; 28.12: directions,
  * doctor, birthday and airport removed, the travel agent added as the fifth open scene).
  */

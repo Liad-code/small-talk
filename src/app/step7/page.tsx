@@ -76,7 +76,7 @@ export default function Step7Page() {
       </section>
 
       <div className="max-w-2xl mx-auto px-4 pb-16 grid grid-cols-1 sm:grid-cols-2 gap-5">
-        {SCENE_BUNDLES.map(({ scene }) => {
+        {SCENE_BUNDLES.filter(({ scene }) => isSceneOpen(scene.id)).map(({ scene }) => {
           const open = isSceneOpen(scene.id)
           return (
             <TopicCard

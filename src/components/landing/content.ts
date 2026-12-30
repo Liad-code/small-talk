@@ -58,7 +58,7 @@ export const PATH: PathStop[] = [
     id: 'step7',
     name: 'מדברים באנגלית',
     tags: ['Hello!', 'What would you like?'],
-    outcome: 'תרגול שיחות קצרות בנושאים מגוונים: `How to order a pizza? How to buy an ice cream? At the doctor...`',
+    outcome: 'תרגול שיחות קצרות בנושאים מגוונים: `How to order a pizza? How to buy an ice cream? How to plan a trip...`',
   },
 ]
 
@@ -66,8 +66,6 @@ export const SCENES = [
   { emoji: '🍕', name: 'פיצרייה' },
   { emoji: '🍦', name: 'גלידרייה' },
   { emoji: '🛒', name: 'סופר' },
-  { emoji: '🐶', name: 'חנות חיות' },
-  { emoji: '👕', name: 'חנות בגדים' },
   { emoji: '🧳', name: 'סוכן נסיעות' },
   { emoji: '👋', name: 'חבר חדש' },
 ]
