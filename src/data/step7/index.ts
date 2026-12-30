@@ -28,11 +28,11 @@ export function bundleById(id: string): SceneBundle | undefined {
 }
 
 /**
- * How many scenes (from the top of the list) are open. The rest are hidden from the hub (30.12) and
+ * How many scenes (from the top of the list) are open. The rest show as "Soon" on the hub and
  * can't be opened, except by admins for review (owner, 2026-12-23: only the first four; 28.12: directions,
- * doctor, birthday and airport removed, the travel agent added as the fifth open scene).
+ * doctor, birthday and airport removed, the travel agent added as the fifth open scene; 30.12: all scenes open).
  */
-export const OPEN_SCENE_COUNT = 5
+export const OPEN_SCENE_COUNT = SCENE_BUNDLES.length
 export function isSceneOpen(id: string): boolean {
   const i = SCENE_BUNDLES.findIndex(b => b.scene.id === id)
   return i >= 0 && i < OPEN_SCENE_COUNT
