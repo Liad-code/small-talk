@@ -20,6 +20,8 @@ export const SCENE_VOICES: Record<Speaker, { voiceId: string; name: string; note
   rose: { voiceId: 'pFZP5JQG7iQjIQuC4Bku', name: 'Lily', note: "Mrs. Rose, Mia's mum at the birthday party — warm, British" },
   daniel: { voiceId: 'onwK4e9ZLuTAKqWW03F9', name: 'Daniel', note: 'Daniel at the airport check-in — clear, polite, British' },
   nina: { voiceId: 'pFZP5JQG7iQjIQuC4Bku', name: 'Lily', note: 'Nina the travel agent — warm, clear, British' },
+  leo: { voiceId: 'CwhRBWXzGAHq8TQ4Fs17', name: 'Roger', note: 'Leo the restaurant waiter — classy, relaxed, polite' },
+  green: { voiceId: 'hpp4J3VqNfWAUOO0d1Us', name: 'Bella', note: 'Mrs. Green, the principal of the new school — professional, bright, warm' },
   tony: { voiceId: 'iP95p4xoKVk53GoZ742B', name: 'Chris', note: 'Tony the pizza guy — charming, down-to-earth man' },
   kid: { voiceId: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica', note: 'the child / role-swap customer — playful, bright, young' },
 }

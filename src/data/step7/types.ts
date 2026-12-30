@@ -39,7 +39,9 @@ export interface SceneMulti {
   slot: string              // what it fills in the order, e.g. 'topping' → 'cheese,olives'
   max?: number              // any number when omitted
   promptHe: string          // e.g. 'בחרו עד 3 תוספות'
-  closer: string            // the child's closing word(s), e.g. 'please.' — recorded once
+  closer: string            // the child's closing word(s), e.g. 'please.' — recorded once; '' = none (the sentence ends with '.')
+  /** Words the child says before the list, e.g. 'I like' → "I like math, English and art." (recorded once). */
+  lead?: string
   options: { say: string; he: string; icon: string; value: string; proper?: boolean; when?: { slot: string; values: string[] } }[]  // each `say` recorded alone; `proper` = a name, keeps its capitals mid-sentence
   // `when`: only offered if an earlier answer picked one of these values (e.g. cat toys → only for a cat)
 }
@@ -61,6 +63,19 @@ export interface SceneStep {
    * option's `label` (and its `icon`, if it has one — leave it out when the child should read the word alone).
    */
   grid?: boolean
+  /**
+   * The child types their own name (English letters) instead of choosing (owner, 30.12). The answer is
+   * `${lead} <name>.` — `lead` is recorded, the name is spoken by the device. Fills order.name; later lines
+   * can say it with {name}.
+   */
+  nameInput?: { lead: string; promptHe: string }
+  /**
+   * The character repeats the order: `ask` (e.g. "Let me repeat your order."), then every item chosen in
+   * these slots (each recorded in the character's voice), then `outro` (e.g. "Is that right?").
+   */
+  recap?: { slots: string[]; outro: string }
+  /** Show the bill (scene.bill) while this step is asked. */
+  showBill?: boolean
 }
 
 /** A slot the child must "make" in role swap (e.g. the pizza size the customer ordered). */
@@ -147,6 +162,8 @@ export interface Scene {
     makeRight: string    // customer, when the child made the right order
     makeWrong: string    // customer, when it's wrong
   }
+  /** A bill with prices, shown at the end and on a `showBill` step (e.g. the restaurant). Prices by value. */
+  bill?: { title: string; slots: string[]; prices: Record<string, number> }
   /** Learn tab: key phrases (speaker, English, Hebrew). */
   phrases: { speaker: Speaker; en: string; he: string }[]
 }
@@ -265,5 +282,5 @@ export interface Story {
   oven?: { early: StoryLine; burnt: StoryLine; perfect: StoryLine }
 }
 
-/** One Step 7 scene with its story — what the hub, the page and the audio generator use. */
-export interface SceneBundle { scene: Scene; story: Story }
+/** One Step 7 scene with its story (scenes without a Story tab may leave it out) — what the hub, the page and the audio generator use. */
+export interface SceneBundle { scene: Scene; story?: Story }

@@ -69,6 +69,8 @@ export const SCENES = [
   { emoji: '🐶', name: 'חנות חיות' },
   { emoji: '👕', name: 'חנות בגדים' },
   { emoji: '🧳', name: 'סוכן נסיעות' },
+  { emoji: '🍽️', name: 'מסעדה' },
+  { emoji: '🏫', name: 'בית ספר חדש' },
   { emoji: '👋', name: 'חבר חדש' },
 ]
 

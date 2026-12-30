@@ -41,7 +41,7 @@ function StoryTab({ bundle }: { bundle: SceneBundle }) {
   const [run, setRun] = useState(0)
   return (
     <div className="max-w-xl mx-auto px-4 pb-16">
-      <StoryGame key={run} scene={bundle.scene} story={bundle.story} onAgain={() => setRun(r => r + 1)} />
+      <StoryGame key={run} scene={bundle.scene} story={bundle.story!} onAgain={() => setRun(r => r + 1)} />
     </div>
   )
 }
@@ -62,7 +62,7 @@ function ModeTab({ scene, mode }: { scene: Scene; mode: 'order' | 'build' | 'swa
 export function ScenePage({ id }: { id: string }) {
   const bundle = bundleById(id)!
   const { scene } = bundle
-  const hidden = scene.ui.hideTabs ?? []
+  const hidden = [...(scene.ui.hideTabs ?? []), ...(bundle.story ? [] : ['story' as const])]
   const tabs = ([
     { id: 'story', label: '📖 Story' },
     { id: 'learn', label: '📚 Learn' },

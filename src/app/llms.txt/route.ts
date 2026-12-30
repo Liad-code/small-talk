@@ -23,7 +23,7 @@ Small Talk (${SITE_URL}) is a Hebrew-language web app that teaches English to He
 - Step 4: advanced phonics (blends) and the present tense.
 - Step 5: past simple and future.
 - Step 6: mixed practice and short paragraph writing.
-- Step 7: interactive speaking scenes with voiced characters (pizzeria, a new friend, ice-cream shop, supermarket, planning a trip with a travel agent, pet shop, clothes shop): the child chooses what to answer and says it out loud; role swap included.
+- Step 7: interactive speaking scenes with voiced characters (pizzeria, a new friend, ice-cream shop, supermarket, planning a trip with a travel agent, a restaurant meal, meeting the principal of a new school, pet shop, clothes shop): the child chooses what to answer and says it out loud; role swap included.
 
 ## Pricing (per family, monthly, VAT included, cancel anytime)
 ${tiers}

@@ -1,11 +1,12 @@
 'use client'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KidOption, Scene } from '@/data/step7/types'
-import { sayLine } from '@/utils/sceneAudio'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import type { KidOption, Scene, SceneStep } from '@/data/step7/types'
+import { sayLine, sayNameLine, speakName } from '@/utils/sceneAudio'
+import { NAME_SLOT, fillName, recapItem, slotValues } from '@/data/step7/lines'
 import { stopAudio } from '@/utils/audioPlayer'
 import { shuffle } from '@/utils/shuffle'
 import { SceneStage, type Bubble } from '@/components/step7/SceneStage'
-import { ResultView } from '@/components/step7/ResultView'
+import { ResultView, SceneBill } from '@/components/step7/ResultView'
 import { StarOnComplete } from '@/components/shared/StarOnComplete'
 import { MultiPicker, composeMulti, sayMulti, multiValue, type MultiItem } from '@/components/step7/MultiPick'
 import { FlipPanel, ThinkPrompt, FlipButton } from '@/components/step7/Flip'
@@ -30,7 +31,17 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
   // Order mode: the answer cards start face-down so the child thinks of their own answer first
   const [revealed, setRevealed] = useState(false)
   const alive = useRef(true)
-  useEffect(() => () => { alive.current = false; stopAudio() }, [])
+  useEffect(() => () => {
+    alive.current = false
+    stopAudio()
+    try { window.speechSynthesis?.cancel() } catch { /* no speech on this device */ }
+  }, [])
+  /** The name the child typed (a ref: the next line says it before the state update lands). */
+  const nameRef = useRef('')
+  /** How to say the line in the bubble again (🔊) — composed lines are several recordings. */
+  const replay = useRef<(() => Promise<void>) | null>(null)
+  /** Build mode, name step: the name typed before building the sentence. */
+  const [typedName, setTypedName] = useState<string | null>(null)
 
   const step = scene.steps[stepIdx]
   const char = scene.character
@@ -48,26 +59,64 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
   /** Build mode, "pick several" step: the items picked before building the sentence. */
   const [buildItems, setBuildItems] = useState<MultiItem[] | null>(null)
 
-  async function speak(side: 'left' | 'right', text: string) {
+  async function play(side: 'left' | 'right', text: string, audio: () => Promise<void>) {
+    replay.current = audio
     setBubble({ side, text })
     setTalking(side)
-    await sayLine(side === 'left' ? char.speaker : 'kid', text)
+    await audio()
     if (alive.current) setTalking(null)
+  }
+
+  /** One line; {name} is filled in (bubble) and said by the device (audio). */
+  function speak(side: 'left' | 'right', raw: string) {
+    const speaker = side === 'left' ? char.speaker : 'kid'
+    const name = nameRef.current
+    return play(side, fillName(raw, name), raw.includes(NAME_SLOT)
+      ? () => sayNameLine(speaker, raw, name, () => alive.current)
+      : () => sayLine(speaker, raw))
+  }
+
+  /** A step's question — or, for a recap step, the character repeating everything ordered so far. */
+  function askStep(s: SceneStep, ord: Record<string, string>) {
+    if (!s.recap) return speak('left', s.ask)
+    const { slots, outro } = s.recap
+    const items = slots.flatMap(k => slotValues(scene, k, ord[k]).map(v => recapItem(scene, k, v)))
+    const words = items.map(t => t.toLowerCase())
+    const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : (words[0] ?? '')
+    return play('left', `${s.ask} ${list}. ${outro}`, async () => {
+      for (const t of [s.ask, ...items, outro]) {
+        if (!alive.current) return
+        await sayLine(char.speaker, t)
+      }
+    })
   }
 
   async function begin() {
     setStarted(true)
     setBusy(true)
-    await speak('left', scene.steps[0].ask)
+    await askStep(scene.steps[0], {})
     if (alive.current) setBusy(false)
+  }
+
+  /** The name step's answer: "My name is Noa." — the lead recorded, the name said by the device. */
+  function nameAnswer(name: string) {
+    const lead = step.nameInput!.lead
+    return {
+      option: { say: `${lead} ${name}.`, correct: true, pick: { slot: 'name', value: name } } as KidOption,
+      audio: async () => {
+        nameRef.current = name
+        await sayLine('kid', lead)
+        if (alive.current) await speakName(name)
+      },
+    }
   }
 
   /** A "pick several" answer: the composed sentence, said item by item. */
   function multiAnswer(items: MultiItem[]) {
     const m = step.multi!
     return {
-      option: { say: composeMulti(items, m.closer), correct: true, pick: { slot: m.slot, value: multiValue(items.map(i => i.value)) } } as KidOption,
-      audio: () => sayMulti(items, m.closer, () => alive.current),
+      option: { say: composeMulti(items, m.closer, m.lead), correct: true, pick: { slot: m.slot, value: multiValue(items.map(i => i.value)) } } as KidOption,
+      audio: () => sayMulti(items, m.closer, () => alive.current, m.lead),
     }
   }
 
@@ -76,14 +125,9 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
     setBusy(true)
     setShowHint(false)
     setSayAloud(true)
-    if (audio) {
-      setBubble({ side: 'right', text: o.say })
-      setTalking('right')
-      await audio()
-      if (alive.current) setTalking(null)
-    } else {
-      await speak('right', o.say)
-    }
+    if (o.pick?.slot === 'name') nameRef.current = o.pick.value
+    if (audio) await play('right', o.say, audio)
+    else await speak('right', o.say)
     if (!alive.current) return
     setSayAloud(false)
     if (!o.correct) {
@@ -107,7 +151,8 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
       setWrong(new Set())
       setRevealed(false)
       setBuildItems(null)
-      await speak('left', scene.steps[next].ask)
+      setTypedName(null)
+      await askStep(scene.steps[next], nextOrder)
       if (alive.current) setBusy(false)
     } else {
       await speak('left', scene.lines.farewell)
@@ -153,7 +198,7 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
                 className="text-sm font-black rounded-full px-3 py-1 bg-amber-100 text-amber-700 border-2 border-amber-200"
               >💡 רמז</button>
               <button
-                onClick={() => !busy && bubble && speak(bubble.side, bubble.text)}
+                onClick={() => !busy && bubble && replay.current && play(bubble.side, bubble.text, replay.current)}
                 disabled={busy || !bubble}
                 className="text-sm font-black rounded-full px-3 py-1 bg-sky-100 text-sky-700 border-2 border-sky-200 disabled:opacity-40"
               >🔊 שוב</button>
@@ -170,7 +215,16 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
             <p className="bounce-in text-center font-black text-sky-600" dir="rtl">🗣️ אמרו את המשפט בקול, יחד איתי!</p>
           )}
 
-          {step.multi && mode === 'choose' ? (
+          {step.showBill && <SceneBill scene={scene} order={order} />}
+
+          {step.nameInput && (mode === 'choose' || !typedName) ? (
+            <NameInput key={step.id} promptHe={step.nameInput.promptHe} disabled={busy}
+              confirmHe={mode === 'build' ? '✓ עכשיו בונים את המשפט' : undefined}
+              onDone={name => { if (mode === 'build') setTypedName(name); else { const a = nameAnswer(name); void answer(a.option, a.audio) } }} />
+          ) : step.nameInput && typedName ? (
+            <BuildAnswer key={`${step.id}-${typedName}`} options={[nameAnswer(typedName).option]} distractor={step.distractorWord} busy={busy}
+              onDone={() => { const a = nameAnswer(typedName); void answer(a.option, a.audio) }} />
+          ) : step.multi && mode === 'choose' ? (
             <FlipPanel key={step.id} revealed={revealed} onReveal={() => setRevealed(true)}>
               <MultiPicker key={step.id} items={multiItems} max={step.multi.max} promptHe={step.multi.promptHe} disabled={busy || !revealed}
                 onConfirm={items => { const a = multiAnswer(items); void answer(a.option, a.audio) }} />
@@ -350,5 +404,44 @@ function GridChoice({ options, disabled, onPick }: { options: KidOption[]; disab
         ))}
       </div>
     </div>
+  )
+}
+
+/** The child types their own name in English letters (owner, 30.12). */
+function NameInput({ promptHe, disabled, confirmHe = '✓ זה השם שלי', onDone }: {
+  promptHe: string
+  disabled: boolean
+  confirmHe?: string
+  onDone: (name: string) => void
+}) {
+  const [value, setValue] = useState('')
+  const clean = value.trim().replace(/\s+/g, ' ')
+  const ok = /^[A-Za-z][A-Za-z' -]{0,19}$/.test(clean)
+  const hebrew = /[\u0590-\u05FF]/.test(value)
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!ok || disabled) return
+    onDone(clean.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '))
+  }
+  return (
+    <form onSubmit={submit} className="bounce-in flex flex-col gap-2" dir="rtl">
+      <label htmlFor="kid-name" className="text-center font-black text-indigo-700 text-sm">{promptHe}</label>
+      <input
+        id="kid-name"
+        value={value}
+        onChange={e => setValue(e.target.value)}
+        disabled={disabled}
+        maxLength={20}
+        autoComplete="off"
+        autoCapitalize="words"
+        spellCheck={false}
+        lang="en"
+        dir="ltr"
+        placeholder="My name is…"
+        className="w-full rounded-2xl border-4 border-sky-200 bg-white px-4 py-3 text-center font-black text-xl text-gray-800 focus:border-sky-400 outline-none"
+      />
+      {hebrew && <p className="text-center font-bold text-amber-700 text-sm">הקלידו את השם באותיות באנגלית 🙂</p>}
+      <button type="submit" disabled={!ok || disabled} className="btn-kid bg-green-500 w-full disabled:opacity-40">{confirmHe}</button>
+    </form>
   )
 }

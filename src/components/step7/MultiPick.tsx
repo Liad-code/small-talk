@@ -5,23 +5,31 @@ import { sayLine } from '@/utils/sceneAudio'
 /** One pickable item (topping, flavour, vegetable…). `say` is recorded alone in the child's voice. */
 export interface MultiItem { say: string; he: string; icon: string; value: string; proper?: boolean }
 
-/** "Cheese, olives and tuna, please." — the sentence a multi-pick makes. */
-export function composeMulti(items: MultiItem[], closer: string): string {
-  // names keep their capitals mid-sentence ("…, Ladurée and The Louvre")
-  const words = items.map((o, i) => (i === 0 || o.proper ? o.say : o.say.toLowerCase()))
+/**
+ * "Cheese, olives and tuna, please." — the sentence a multi-pick makes. With a lead:
+ * "I like math, English and art." (closer '' = the sentence just ends).
+ */
+export function composeMulti(items: MultiItem[], closer: string, lead?: string): string {
+  // names keep their capitals mid-sentence ("…, Ladurée and The Louvre"; "I like English")
+  const words = items.map((o, i) => ((i === 0 && !lead) || o.proper ? o.say : o.say.toLowerCase()))
   const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0]
-  return `${list}, ${closer}`
+  const body = lead ? `${lead} ${list}` : list
+  return closer ? `${body}, ${closer}` : `${body}.`
 }
 
 export const composeMultiHe = (items: MultiItem[]) => `${items.map(o => o.he).join(', ')}, בבקשה.`
 
-/** Says each picked item, then the closer, in the child's voice (each is its own recording). */
-export async function sayMulti(items: MultiItem[], closer: string, alive: () => boolean = () => true): Promise<void> {
+/** Says the lead, each picked item, then the closer, in the child's voice (each is its own recording). */
+export async function sayMulti(items: MultiItem[], closer: string, alive: () => boolean = () => true, lead?: string): Promise<void> {
+  if (lead) {
+    await sayLine('kid', lead)
+    if (!alive()) return
+  }
   for (const o of items) {
     await sayLine('kid', o.say)
     if (!alive()) return
   }
-  await sayLine('kid', closer)
+  if (closer) await sayLine('kid', closer)
 }
 
 /** Joined, order-independent value for comparing what was ordered with what was made. */

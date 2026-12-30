@@ -205,7 +205,7 @@ const SCENE: Scene = {
     },
     startEn: "Let's plan!", startHe: 'נכנסים לסוכנות הנסיעות',
     swapTab: '👩‍💼 Be Nina',
-    hideTabs: ['swap'],
+    hideTabs: ['story', 'swap'], // owner, 30.12: no Story tab
     orderTab: "🗣️ Let's talk",
     swapStartEn: 'Open the office!', swapStartHe: 'פותחים את הסוכנות',
     swapAskHe: 'מה נינה אומרת עכשיו?',
