@@ -4,7 +4,7 @@ import type { SceneBundle, Scene, SceneStep, Story, StoryChoice, StoryLine, KidO
  * Scene — "Planning a trip with a travel agent". The child plans a trip with
  * Nina: season, month, how many days, then big cities or nature. Cities: pick
  * a city, what to do there (up to 3), then real, famous places for each thing
- * chosen. Nature: mountains, viewpoints or lakes, then one famous place.
+ * chosen (owner, 31.12: the owner's own place lists). Nature: mountains, viewpoints or lakes, then one famous place.
  * The conversation branches with `next`; the place lists are filtered with
  * `when` on the activities the child chose. Role swap is hidden (it walks the
  * steps in a straight line and can't follow the branches).
@@ -61,7 +61,7 @@ const CITIES: [id: string, name: string, icon: string, he: string][] = [
 /** What to do in a city ("pick several", up to 3). */
 const ACTS = [
   { say: 'Eat in restaurants', he: 'לאכול במסעדות', icon: '🍽️', value: 'food' },
-  { say: 'Visit museums', he: 'לבקר במוזיאונים', icon: '🖼️', value: 'museums' },
+  { say: 'Visit museums and attractions', he: 'לבקר במוזיאונים ובאטרקציות', icon: '🎡', value: 'museums' },
   { say: 'Go shopping', he: 'לעשות קניות', icon: '🛍️', value: 'shopping' },
 ]
 type Act = 'food' | 'museums' | 'shopping'
@@ -72,21 +72,29 @@ type Act = 'food' | 'museums' | 'shopping'
 const ACT_COMBOS = ['food', 'museums', 'shopping', 'food,museums', 'food,shopping', 'museums,shopping', 'food,museums,shopping']
 const withAct = (a: Act) => ({ slot: 'do', values: ACT_COMBOS.filter(c => c.split(',').includes(a)) })
 
-/** Real, famous places — 2 per activity, so the child sees at most 6. */
+/**
+ * Real, famous places per activity (owner, 31.12: the lists the owner chose). "museums" = museums and
+ * attractions.
+ */
 const PLACES: Record<string, [act: Act, say: string, he: string, icon: string, value: string][]> = {
   paris: [
     ['food', 'Café de Flore', 'קפה דה פלור', '☕', 'cafe-de-flore'],
     ['food', 'Ladurée', 'לדורה (מקרונים)', '🧁', 'laduree'],
+    ['food', 'La Charrette à Crêpes', 'לה שרט א קרפ (קרפים)', '🥞', 'charrette-crepes'],
     ['museums', 'The Louvre', 'מוזיאון הלובר', '🖼️', 'louvre'],
-    ['museums', "The Musée d'Orsay", "מוזיאון ד'אורסה", '🎨', 'orsay'],
+    ['museums', 'The Eiffel Tower', 'מגדל אייפל', '🗼', 'eiffel-tower'],
+    ['museums', 'Disneyland Paris', 'דיסנילנד פריז', '🏰', 'disneyland-paris'],
     ['shopping', 'Galeries Lafayette', 'גלרי לפאייט', '🛍️', 'lafayette'],
     ['shopping', 'The Champs-Élysées', 'שאנז אליזה', '🛣️', 'champs-elysees'],
+    ['shopping', 'BHV', 'בי אייץ׳ וי (חנות כלבו)', '🏬', 'bhv'],
   ],
   london: [
-    ['food', 'Borough Market', 'שוק בורו', '🥧', 'borough-market'],
-    ['food', 'Afternoon tea at The Ritz', 'תה של אחר הצהריים במלון ריץ', '🫖', 'ritz'],
+    ['food', 'The Rosebery', 'הרוזברי – מעולה לילדים', '🍰', 'rosebery'],
+    ['food', 'Miel Bakery', 'מאפיית מיאל', '🥐', 'miel-bakery'],
+    ['food', 'Gelupo', "ג'לופו – גלידה", '🍨', 'gelupo'],
     ['museums', 'The Natural History Museum', 'מוזיאון הטבע', '🦕', 'natural-history-london'],
-    ['museums', 'The British Museum', 'המוזיאון הבריטי', '🏺', 'british-museum'],
+    ['museums', 'Buckingham Palace', 'ארמון בקינגהאם', '👑', 'buckingham-palace'],
+    ['museums', 'Madame Tussauds', 'מוזיאון השעווה מדאם טוסו', '🕴️', 'madame-tussauds'],
     ['shopping', 'Harrods', 'הארודס', '🛍️', 'harrods'],
     ['shopping', 'Hamleys toy shop', 'חנות הצעצועים המליס', '🧸', 'hamleys'],
   ],
@@ -95,6 +103,10 @@ const PLACES: Record<string, [act: Act, say: string, he: string, icon: string, v
     ['food', 'Chelsea Market', "שוק צ'לסי", '🌮', 'chelsea-market'],
     ['museums', 'The Met Museum', 'מוזיאון המטרופוליטן', '🖼️', 'met'],
     ['museums', 'The Museum of Natural History', 'מוזיאון הטבע', '🦖', 'natural-history-ny'],
+    ['museums', 'Times Square', 'טיימס סקוור', '🌃', 'times-square'],
+    ['museums', 'The High Line', 'הַיי ליין', '🌿', 'high-line'],
+    ['museums', 'Central Park', 'סנטרל פארק', '🌳', 'central-park'],
+    ['museums', 'The Statue of Liberty', 'פסל החירות', '🗽', 'statue-of-liberty'],
     ['shopping', 'Fifth Avenue', 'השדרה החמישית', '🛍️', 'fifth-avenue'],
     ['shopping', "Macy's", "מייסיז", '🏬', 'macys'],
   ],
@@ -103,8 +115,11 @@ const PLACES: Record<string, [act: Act, say: string, he: string, icon: string, v
     ['food', 'The Central Market', 'השוק המרכזי', '🫒', 'central-market'],
     ['museums', 'The Acropolis Museum', 'מוזיאון האקרופוליס', '🏛️', 'acropolis-museum'],
     ['museums', 'The National Archaeological Museum', 'המוזיאון הארכאולוגי הלאומי', '🏺', 'archaeological-museum'],
+    ['museums', 'The Athens Zoo', 'גן החיות של אתונה', '🦒', 'athens-zoo'],
+    ['museums', 'The Athens Planetarium', 'הפלנטריום של אתונה', '🔭', 'athens-planetarium'],
     ['shopping', 'Ermou Street', 'רחוב ארמו', '🛍️', 'ermou'],
     ['shopping', 'Monastiraki Flea Market', 'שוק הפשפשים במונסטירקי', '🧿', 'monastiraki'],
+    ['shopping', 'The Mall Athens', 'הקניון של אתונה', '🏬', 'mall-athens'],
   ],
 }
 
@@ -123,12 +138,12 @@ const NATURE_PLACES: Record<string, [say: string, icon: string, label: string, v
   views: [
     ['The Grand Canyon, please.', '🏜️', 'Grand Canyon', 'grand-canyon'],
     ['Niagara Falls, please.', '💦', 'Niagara Falls', 'niagara'],
-    ['Table Mountain, please.', '🚡', 'Table Mountain', 'table-mountain'],
+    ['Hanging Rock, please.', '🪨', 'Hanging Rock', 'hanging-rock'],
   ],
   lakes: [
     ['Lake Como, please.', '🏞️', 'Lake Como', 'como'],
     ['Lake Louise, please.', '🛶', 'Lake Louise', 'louise'],
-    ['The Plitvice Lakes, please.', '💧', 'Plitvice Lakes', 'plitvice'],
+    ['Lake Annecy, please.', '⛵', 'Lake Annecy', 'annecy'],
   ],
 }
 
@@ -148,7 +163,7 @@ function cityBranch([id, name, , he]: (typeof CITIES)[number]): SceneStep[] {
     {
       id: `do-${id}`,
       ask: askDo(name),
-      hintHe: `מה תרצו לעשות ב${he}? אפשר לבחור עד 3: eat in restaurants = לאכול במסעדות, visit museums = לבקר במוזיאונים, go shopping = לעשות קניות`,
+      hintHe: `מה תרצו לעשות ב${he}? אפשר לבחור עד 3: eat in restaurants = לאכול במסעדות, visit museums and attractions = לבקר במוזיאונים ובאטרקציות, go shopping = לעשות קניות`,
       swapHintHe: `שאלו את הלקוח מה הוא רוצה לעשות ב${he}.`,
       options: [],
       multi: { slot: 'do', max: 3, promptHe: 'בחרו עד 3 דברים', closer: 'please.', options: ACTS },
@@ -325,8 +340,8 @@ const SCENE: Scene = {
       swapSilly: { say: 'Do you like the rain in your shoes?', reaction: 'Rain in my shoes? Yuck!' },
     },
     natureStep('mountains', ASK_MOUNTAIN, 'על איזה הר תרצו לטפס? climb = לטפס, mount = הר'),
-    natureStep('views', ASK_VIEW, 'איזה נוף תרצו לראות? view = נוף. Grand Canyon = הגרנד קניון, Niagara Falls = מפלי ניאגרה, Table Mountain = הר השולחן'),
-    natureStep('lakes', ASK_LAKE, 'איזה אגם תרצו לראות? lake = אגם. Lake Como = אגם קומו, Lake Louise = אגם לואיז, Plitvice Lakes = אגמי פליטביצה'),
+    natureStep('views', ASK_VIEW, 'איזה נוף תרצו לראות? view = נוף. Grand Canyon = הגרנד קניון (אמריקה), Niagara Falls = מפלי ניאגרה (קנדה), Hanging Rock = הנגינג רוק (אוסטרליה)'),
+    natureStep('lakes', ASK_LAKE, 'איזה אגם תרצו לראות? lake = אגם. Lake Como = אגם קומו (איטליה), Lake Louise = אגם לואיז (קנדה), Lake Annecy = אגם אנסי (צרפת)'),
     bookStep('book'),
   ],
   // Role swap is hidden (it can't follow the branches); these slots name the first answers in the result row.
@@ -353,7 +368,7 @@ const SCENE: Scene = {
     { speaker: 'nina', en: ASK_CITY, he: 'לאיזו עיר תרצו לנסוע?' },
     { speaker: 'kid', en: 'Paris, please.', he: 'פריז, בבקשה.' },
     { speaker: 'nina', en: askDo('Paris'), he: 'מה תרצו לעשות בפריז?' },
-    { speaker: 'kid', en: 'Visit museums and go shopping, please.', he: 'לבקר במוזיאונים ולעשות קניות, בבקשה.' },
+    { speaker: 'kid', en: 'Visit museums and attractions and go shopping, please.', he: 'לבקר במוזיאונים ובאטרקציות ולעשות קניות, בבקשה.' },
     { speaker: 'nina', en: ASK_SEE, he: 'הנה כמה מקומות נהדרים. לאן תרצו ללכת?' },
     { speaker: 'nina', en: ASK_NATURE, he: 'מה אתם אוהבים בטבע?' },
     { speaker: 'kid', en: 'Lakes, please.', he: 'אגמים, בבקשה.' },

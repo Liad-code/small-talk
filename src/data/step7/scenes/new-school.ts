@@ -1,15 +1,14 @@
 import type { SceneBundle, Scene, SceneStep, KidOption } from '../types'
 
 /**
- * Scene — "Starting a new school" (owner, 30.12). The child meets Mrs. Green, the principal. The child types
- * their own name (English letters); she welcomes them by name, asks about their grade, favourite subjects,
- * break time, hobbies and wishes, offers special subjects, and says goodbye by name. The name itself is
- * spoken by the device (it can't be pre-recorded). No Story tab and no role swap.
+ * Scene — "Starting a new school" (owner, 30.12). The child meets Mrs. Green, the principal. She asks how
+ * the child feels (owner, 31.12: replaces the typed name), then about their grade, favourite subjects,
+ * break time, hobbies and wishes, offers special subjects, and says goodbye. No Story tab and no role swap.
  */
 
-// ── Mrs. Green's lines ({name} = the name the child typed) ──
-const ASK_NAME = 'Hello! I am Mrs. Green, the principal. What is your name?'
-const ASK_GRADE = 'Welcome, {name}! Which grade are you in?'
+// ── Mrs. Green's lines ──
+const ASK_FEEL = 'Hello! I am Mrs. Green, the principal. How are you feeling today?'
+const ASK_GRADE = 'Welcome to our school! Which grade are you in?'
 const ASK_LIKE = 'Which subjects do you like to learn at school?'
 const ASK_BEST = 'Which subject are you best at?'
 const ASK_IMPROVE = 'Which subject would you like to get better at?'
@@ -17,11 +16,10 @@ const ASK_BREAK = 'What do you like to do at break time?'
 const ASK_HOBBIES = 'What are your hobbies after school?'
 const ASK_WISH = 'What would you like to have at your new school?'
 const ASK_SPECIAL = 'We have special subjects at our school. What would you like to learn?'
-const ASK_BYE = 'It was very nice to meet you, {name}! We will be happy to see you at our school.'
+const ASK_BYE = 'It was very nice to meet you! We will be happy to see you at our school.'
 const FAREWELL = 'See you next year!'
 
 // ── the child's lines ──
-const LEAD_NAME = 'My name is'
 const SAY_THANKS = 'Thank you very much.'
 
 type Opt = { say: string; he: string; icon: string; value: string; proper?: boolean }
@@ -156,14 +154,17 @@ const SCENE: Scene = {
   },
   steps: [
     {
-      id: 'name',
-      ask: ASK_NAME,
-      hintHe: 'המנהלת שואלת איך קוראים לכם. הקלידו את השם שלכם באנגלית. My name is… = קוראים לי…',
-      swapHintHe: 'אתם המנהלת! שאלו את התלמיד איך קוראים לו.',
-      nameInput: { lead: LEAD_NAME, promptHe: 'הקלידו את השם שלכם באותיות באנגלית' },
-      options: [],
-      distractorWord: 'your',
-      swapSilly: { say: 'Is your name Banana?', reaction: 'Banana? Ha ha! No!' },
+      id: 'feel',
+      ask: ASK_FEEL,
+      hintHe: 'המנהלת שואלת איך אתם מרגישים. I feel great = אני מרגיש/ה מצוין, I am excited to be here = אני מתרגש/ת להיות פה, I am fine = אני בסדר',
+      swapHintHe: 'אתם המנהלת! שאלו את התלמיד איך הוא מרגיש.',
+      options: [
+        { say: 'I feel great!', correct: true, icon: '😄', label: 'great', pick: { slot: 'feel', value: 'great' } },
+        { say: 'I am excited to be here!', correct: true, icon: '🤩', label: 'excited', pick: { slot: 'feel', value: 'excited' } },
+        { say: 'I am fine.', correct: true, icon: '🙂', label: 'fine', pick: { slot: 'feel', value: 'fine' } },
+      ],
+      distractorWord: 'sad',
+      swapSilly: { say: 'Are you feeling like a banana?', reaction: 'A banana? Ha ha! No!' },
     },
     {
       id: 'grade',
@@ -213,9 +214,9 @@ const SCENE: Scene = {
     makeWrong: "No, that's not what I said! Try again.",
   },
   phrases: [
-    { speaker: 'green', en: ASK_NAME, he: 'שלום! אני גברת גרין, המנהלת. איך קוראים לך?' },
-    { speaker: 'kid', en: 'My name is Noa.', he: 'קוראים לי נועה.' },
-    { speaker: 'green', en: 'Welcome, Noa! Which grade are you in?', he: 'ברוכה הבאה, נועה! באיזו כיתה את?' },
+    { speaker: 'green', en: ASK_FEEL, he: 'שלום! אני גברת גרין, המנהלת. איך את/ה מרגיש/ה היום?' },
+    { speaker: 'kid', en: 'I am excited to be here!', he: 'אני מתרגש/ת להיות פה!' },
+    { speaker: 'green', en: ASK_GRADE, he: 'ברוכים הבאים לבית הספר שלנו! באיזו כיתה את/ה?' },
     { speaker: 'kid', en: 'I am in grade 5.', he: 'אני בכיתה ה׳.' },
     { speaker: 'green', en: ASK_LIKE, he: 'אילו מקצועות את/ה אוהב/ת ללמוד בבית הספר?' },
     { speaker: 'kid', en: 'I like math, English and art.', he: 'אני אוהב/ת מתמטיקה, אנגלית ואומנות.' },
@@ -231,7 +232,7 @@ const SCENE: Scene = {
     { speaker: 'kid', en: 'I would like new friends.', he: 'הייתי רוצה חברים חדשים.' },
     { speaker: 'green', en: ASK_SPECIAL, he: 'יש לנו מקצועות מיוחדים בבית הספר. מה תרצה ללמוד?' },
     { speaker: 'kid', en: 'I would like to learn robotics.', he: 'הייתי רוצה ללמוד רובוטיקה.' },
-    { speaker: 'green', en: 'It was very nice to meet you, Noa!', he: 'היה נחמד מאוד להכיר אותך, נועה!' },
+    { speaker: 'green', en: ASK_BYE, he: 'היה נחמד מאוד להכיר אותך! נשמח לראות אותך בבית הספר שלנו.' },
     { speaker: 'kid', en: SAY_THANKS, he: 'תודה רבה.' },
     { speaker: 'green', en: FAREWELL, he: 'נתראה בשנה הבאה!' },
   ],

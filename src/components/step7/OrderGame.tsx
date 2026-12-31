@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { KidOption, Scene, SceneStep } from '@/data/step7/types'
-import { sayLine, sayNameLine, speakName } from '@/utils/sceneAudio'
+import { sayLine, sayList, sayNameLine, speakName } from '@/utils/sceneAudio'
 import { NAME_SLOT, fillName, recapItem, slotValues } from '@/data/step7/lines'
 import { stopAudio } from '@/utils/audioPlayer'
 import { shuffle } from '@/utils/shuffle'
@@ -84,10 +84,9 @@ export function OrderGame({ scene, mode, onAgain }: { scene: Scene; mode: 'choos
     const words = items.map(t => t.toLowerCase())
     const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : (words[0] ?? '')
     return play('left', `${s.ask} ${list}. ${outro}`, async () => {
-      for (const t of [s.ask, ...items, outro]) {
-        if (!alive.current) return
-        await sayLine(char.speaker, t)
-      }
+      await sayLine(char.speaker, s.ask)
+      await sayList(char.speaker, items, () => alive.current)
+      if (alive.current) await sayLine(char.speaker, outro)
     })
   }
 

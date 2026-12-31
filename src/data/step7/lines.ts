@@ -90,6 +90,9 @@ export function bundleLines({ scene, story }: SceneBundle): { speaker: Speaker; 
       add(char, s.recap.outro)
     }
   }
+  // the spoken "and" before a list's last item (sayList): the child's voice for any pick-several, the character's for a recap
+  if (scene.steps.some(s => s.multi) || story?.nodes.some(n => n.pick)) add('kid', 'and')
+  if (scene.steps.some(s => s.recap)) add(char, 'and')
   add(char, scene.lines.farewell)
   add('kid', scene.lines.makeRight)
   add('kid', scene.lines.makeWrong)

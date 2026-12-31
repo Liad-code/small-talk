@@ -54,3 +54,18 @@ export async function sayNameLine(speaker: Speaker, text: string, name: string, 
     await (p === null ? speakName(name) : sayLine(speaker, p))
   }
 }
+
+/** The recorded "and" before a list's last item (owner, 31.12: a spoken list says "and"). */
+export const AND_WORD = 'and'
+
+/** Says a list item by item in one voice, with "and" before the last item: "math, English and art". */
+export async function sayList(speaker: Speaker, items: string[], alive: () => boolean = () => true): Promise<void> {
+  for (let i = 0; i < items.length; i++) {
+    if (!alive()) return
+    if (i > 0 && i === items.length - 1) {
+      await sayLine(speaker, AND_WORD)
+      if (!alive()) return
+    }
+    await sayLine(speaker, items[i])
+  }
+}

@@ -10,7 +10,7 @@ import type { Speaker } from './types'
  */
 export const SCENE_VOICES: Record<Speaker, { voiceId: string; name: string; note: string }> = {
   // one voice per scene character (premade ElevenLabs voices)
-  sam: { voiceId: 'TX3LPaxmHKxFdv7VOQHJ', name: 'Liam', note: 'Sam, the new friend — young, friendly' },
+  sam: { voiceId: 'XjGYkUkzth8BPs29fmcV', name: 'Teddy Twinkle', note: 'Sam, the new friend — a boy (owner, 31.12: two children talking); library voice, cute cartoon boy' },
   lulu: { voiceId: 'FGY2WhTYpPnrIDTdsKH5', name: 'Laura', note: 'Lulu at the ice-cream shop — bubbly, upbeat' },
   mrbrown: { voiceId: 'cjVigY5qzO86Huf0OWal', name: 'Eric', note: 'Mr. Brown, the supermarket cashier — smooth, kind' },
   penny: { voiceId: 'EXAVITQu4vr4xnSDxMaL', name: 'Sarah', note: 'Penny at the pet shop — warm, gentle' },

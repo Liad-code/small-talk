@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { sayLine } from '@/utils/sceneAudio'
+import { sayLine, sayList } from '@/utils/sceneAudio'
 
 /** One pickable item (topping, flavour, vegetable…). `say` is recorded alone in the child's voice. */
 export interface MultiItem { say: string; he: string; icon: string; value: string; proper?: boolean }
@@ -19,16 +19,14 @@ export function composeMulti(items: MultiItem[], closer: string, lead?: string):
 
 export const composeMultiHe = (items: MultiItem[]) => `${items.map(o => o.he).join(', ')}, בבקשה.`
 
-/** Says the lead, each picked item, then the closer, in the child's voice (each is its own recording). */
+/** Says the lead, each picked item ("and" before the last), then the closer, in the child's voice (each is its own recording). */
 export async function sayMulti(items: MultiItem[], closer: string, alive: () => boolean = () => true, lead?: string): Promise<void> {
   if (lead) {
     await sayLine('kid', lead)
     if (!alive()) return
   }
-  for (const o of items) {
-    await sayLine('kid', o.say)
-    if (!alive()) return
-  }
+  await sayList('kid', items.map(o => o.say), alive)
+  if (!alive()) return
   if (closer) await sayLine('kid', closer)
 }
 

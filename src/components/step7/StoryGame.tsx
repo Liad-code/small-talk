@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FlipCard, FlipPanel, ThinkPrompt, FlipButton } from '@/components/step7/Flip'
 import type { FindEvent, Scene, Story, StoryChoice, StoryLine, StoryEnding } from '@/data/step7/types'
-import { sayLine } from '@/utils/sceneAudio'
+import { sayLine, sayList } from '@/utils/sceneAudio'
 import { stopAudio } from '@/utils/audioPlayer'
 import { shuffle } from '@/utils/shuffle'
 import { StoryBackdrop, PlaceCounter, placeHasCounter } from '@/components/step7/StoryBackdrop'
@@ -97,7 +97,8 @@ export function StoryGame({ scene, story, onAgain }: { scene: Scene; story: Stor
     setStep('speak')
     setBubble({ side: 'right', text, he: `${opts.map(o => o.he).join(', ')}, בבקשה.`, n: ++bubbleN.current })
     setTalking('right')
-    for (const o of opts) { await sayLine('kid', o.say); if (!alive.current) return }
+    await sayList('kid', opts.map(o => o.say), () => alive.current)
+    if (!alive.current) return
     await sayLine('kid', p.closer)
     if (!alive.current) return
     setTalking(null)
